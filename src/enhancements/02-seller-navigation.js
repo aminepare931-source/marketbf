@@ -1,0 +1,8 @@
+// Barre du bas et barre de pastilles de l'espace vendeur
+const SELL=["tableau","annonces","vendre","recues","maboutique","portefeuille","promos","devis"],BUY=["home","rayons","rayon","panier","compte","search","produit","boutiques","boutique","favs"];
+let sm=false;const bn=document.getElementById("bn");
+if(bn)new MutationObserver(()=>{const u=D.user,w=S.view;if(SELL.includes(w))sm=true;else if(BUY.includes(w))sm=false;
+ if(!mob()||!u||u.role==="Acheteur"||!sm)return;if(bn.querySelector("[data-sv]"))return;
+ bn.innerHTML=[["tableau","Tableau","dash",w=="tableau"],["annonces","Annonces","package",w=="annonces"],["vendre","Publier","plus",w=="vendre"],["recues","Commandes","cart",w=="recues"],["home","Marché","store",false]].map(([k,l,i,o],n)=>`<button ${n==0?"data-sv=\"1\" ":""}class="${o?"on":""}${k=="vendre"?" pub":""}" data-go="${k}"><i>${I(i,k=="vendre"?24:22)}</i>${l}</button>`).join("")}).observe(bn,{childList:true});
+const SV=[["tableau","Tableau"],["annonces","Annonces"],["recues","Commandes"],["maboutique","Boutique"],["messages","Messages"],["portefeuille","Portefeuille"],["promos","Promos"],["devis","Devis"]],SW=["tableau","annonces","vendre","recues","maboutique","portefeuille","promos","devis"];
+const sbar=()=>{const u=D.user;if(!mob()||!u||u.role==="Acheteur"||!SW.includes(S.view)||app.querySelector(":scope>.svt"))return;const a=S.view=="vendre"?"annonces":S.view;app.insertAdjacentHTML("afterbegin",`<div class="svt">${SV.map(([k,l])=>`<button data-go="${k}" class="${k==a?"on":""}">${l}</button>`).join("")}</div>`);const o=app.querySelector(".svt .on");if(o)o.scrollIntoView({inline:"center",block:"nearest"})};

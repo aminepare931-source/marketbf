@@ -1,0 +1,36 @@
+.xdb{display:grid;gap:12px;margin:0 0 18px}
+.xdh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.xdh>b{font-size:1.15rem;font-weight:800;border-left:4px solid var(--pri);padding-left:10px}
+.xdp{display:flex;gap:6px}
+.xdp button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.78rem;font-weight:600;color:var(--tx)}
+.xdp button.on2{background:var(--ink,#0f1c3f);border-color:var(--ink,#0f1c3f);color:#fff}
+.xdk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.xdk>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:2px}
+.xdk small{color:var(--mut);font-size:.74rem}
+.xdk b{font-size:1.35rem;font-weight:800;color:var(--tx)}
+.xdk em{font-style:normal;font-size:.72rem;color:var(--mut)}
+.xdk em.up{color:#16a34a}
+.xdk em.dn{color:#d92d20}
+.xdg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.xdc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:10px;align-content:start}
+.xdc>b{font-size:.95rem}
+.xdc svg{width:100%;height:auto}
+.xdn{color:var(--mut);font-size:.85rem;padding:18px 0;text-align:center}
+.xdf{display:grid;grid-template-columns:110px 1fr 40px;align-items:center;gap:8px;font-size:.78rem}
+.xdf i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#ff6a00,#ff9a3c)}
+.xdf b{text-align:right}
+.xdl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.xdl:first-of-type{border-top:0}
+.xdl small{display:block;color:var(--mut)}
+.xdl .btn{padding:8px 14px!important;font-size:.8rem!important}
+.xdo{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.xdo i{display:block;height:100%;background:linear-gradient(90deg,#ff6a00,#ff9a3c)}
+.xdg2{display:flex;gap:8px}
+.xdg2 input{flex:1;min-width:0;height:42px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--card);color:var(--tx)}
+.xdg2 .btn{padding:0 16px!important}
+.xdi ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.85rem;line-height:1.4}
+.xde{display:flex}
+@media(max-width:860px){.xdk{grid-template-columns:repeat(2,minmax(0,1fr))}
+.xdg{grid-template-columns:1fr}
+.xdf{grid-template-columns:90px 1fr 36px}
+}

@@ -1,0 +1,11 @@
+{
+  "name": "marketbf",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Marché en ligne (produits, boutiques, live de vente) pour le Burkina Faso — nom provisoire",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "npx serve . -l 3000",
+    "test": "python3 tests/smoke.py"
+  }
+}

@@ -1,0 +1,28 @@
+/* Boutiques, messagerie, compte : style Alibaba */.sbh{margin:4px 0 12px}
+.sbh b{font-size:1.25rem;font-weight:800;display:block}
+.sbh small{color:var(--mut)}
+.sbr{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.sbt{display:flex;gap:10px;align-items:center;cursor:pointer}
+.sba{flex:none;width:44px;height:44px;border-radius:8px;background:var(--soft);color:var(--pri);display:grid;place-items:center;font-size:.85rem}
+.sbi{flex:1;min-width:0;font-size:.9rem}
+.sbi b{font-weight:700}
+.sbi small{display:block;color:var(--mut);font-size:.72rem;margin-top:2px}
+.sbv{color:var(--ok);font-size:.68rem;font-weight:600}
+.sbf{height:32px!important;padding:0 12px!important;font-size:.78rem!important;width:auto!important}
+.sbp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+#app>h1{font-size:1.5rem!important}
+#cl2{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cr{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;margin:0!important}
+.dl{padding:8px 14px 2px;background:var(--bg)}
+.cvb{background:var(--bg)!important}
+.mb.th{background:var(--card)!important;border:1px solid var(--line)}
+@media(max-width:860px){.ac{background:linear-gradient(135deg,#ff6a00,#ff8f3f)!important;border:0!important;border-radius:8px!important;box-shadow:none!important}
+.ac *{color:#fff!important}
+.ac .a{background:#fff!important;color:var(--pri)!important}
+.ac div[style*="1.4rem"]{font-size:1.2rem!important}
+.ac .pl{background:#ffffff38!important}
+.lk{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:10px 2px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 4px}
+.lk button{display:flex!important;flex-direction:column;align-items:center;gap:6px;padding:4px 2px!important;background:none!important;border:0!important;box-shadow:none!important;text-align:center;min-height:0!important}
+.lk button>svg{display:none}
+.lk .l{font-size:.7rem!important;line-height:1.2;font-weight:500}
+}

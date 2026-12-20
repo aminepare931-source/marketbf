@@ -1,0 +1,26 @@
+:root{--pri:#ff6a00;--ink:#0f1c3f;--nav:#131f3d;--lnk:#1a5fd0;--bg:#eceef2;--soft:#fff1e6;--line:#dde1e8;--r:8px;--price:#e63e00;--tx:#14213d;--mut:#5f6b7d;--ok:#0a8f4d}
+[data-theme=dark]{--bg:#0d1322;--card:#151d33;--soft:#2b2016;--line:#26314f;--nav:#0a1020;--lnk:#6ea2ff;--tx:#eef2ff;--mut:#9aa8c7}
+html body{background:var(--bg);font-size:14px}
+/* En-tête façon Amazon : bandeau sombre */.top{background:var(--nav)!important;border:0!important;height:62px!important;padding:0 0 0 22px!important;color:#fff;box-shadow:0 2px 8px #0003}
+.lg{background:var(--pri)!important;border-radius:8px!important;width:38px!important;height:38px!important}
+.logo{color:#fff!important;font-size:1.45rem!important}
+.logo b{color:var(--pri)!important}
+.top small,.top .hv small,.av small{color:#b9c3dc!important}
+.pn{color:#fff!important;margin:0 6px 0 36px!important}
+.hv select{color:#fff!important}
+.hv select option{color:#14213d}
+.top .ic{color:#fff!important}
+.av{border-left:1px solid #ffffff30!important}
+.av strong{color:#fff!important}
+.av b{background:#ffffff1f!important;color:#fff!important}
+.pubh,.btn{background:var(--pri)!important;color:#fff!important;border-radius:6px!important;box-shadow:none!important;font-weight:700!important}
+.btn.o{background:none!important;color:var(--pri)!important;border:1.5px solid var(--pri)!important}
+.btn.wa{background:#1fa855!important}
+.pubh{height:40px!important;margin-right:10px!important}
+#side{top:62px!important;height:calc(100vh - 62px)!important;border-right:1px solid var(--line)!important;padding:10px 8px!important}
+#rp{top:62px!important}
+.si{border-radius:6px!important;padding:11px 14px!important;color:var(--tx)!important;font-weight:500!important}
+.si:hover{background:var(--soft)!important}
+.si.on{background:var(--soft)!important;color:var(--price)!important;font-weight:700!important;box-shadow:inset 3px 0 0 var(--pri)}
+.sl{text-transform:none!important;color:var(--mut)!important}
+.panel,.cb,.cr,.fc,.ac,.kp>div,.sg>div,.ad,.bk,.cvw{border-radius:var(--r)!important}

@@ -1,0 +1,77 @@
+(()=>{
+const K="mbf2",L=(()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}})();
+const D=Object.assign({acct:{},user:null,ads:[],orders:[],msgs:{},hidden:[],follow:[],cmp:[],log:[],ville:"Ouagadougou"},L);
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){toast("Stockage plein : retirez des photos")}};
+const note=t=>{D.log.unshift({t,d:new Date().toLocaleDateString("fr-FR"),ts:Date.now()});D.log=D.log.slice(0,30);sv()};
+const V={},u=()=>D.user,esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+window.ASSETS=window.ASSETS||{};
+D.ads.forEach(a=>{ASSETS[`assets/produits/${a.i}.webp`]=a.img;P.push(a)});
+D.hidden.forEach(id=>{const i=P.findIndex(p=>p.id==id);if(i>=0)P.splice(i,1)});
+const sel="padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)";
+const fld=(id,l,t="text",v="")=>`<label style="display:grid;gap:4px;font-weight:600;font-size:.9rem">${l}<input id="${id}" type="${t}" value="${esc(v)}" style="${sel}"></label>`;
+const box=c=>`<div class="card" style="cursor:default;padding:22px;max-width:540px;display:grid;gap:14px">${c}</div>`;
+const row=(a,b)=>`<div class="card" style="cursor:default;padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div>${a}</div><div style="display:flex;gap:8px;align-items:center">${b||""}</div></div>`;
+const lst=x=>`<div style="display:grid;gap:10px;max-width:760px">${x}</div>`;
+const lnk=(go,t)=>`<button class="btn o" data-go="${go}">${t}</button>`;
+const need=f=>u()?f():(S.next=S.view,V.connexion());
+const vend=()=>[...new Set(P.map(p=>p.v))].map(n=>{const l=P.filter(p=>p.v==n);return{n,c:l[0].c,k:l.length,s:(l.reduce((a,p)=>a+p.s,0)/l.length).toFixed(1)}});
+const shop=()=>u().boutique||u().nom;
+
+V.connexion=()=>{const r=S.reg;return `<h2>${r?"Créer un compte":"Connexion"}</h2>`+box(`${r?fld("fn","Nom complet")+fld("fs","Nom de votre boutique (si vous vendez)"):""}${fld("fe","E-mail","email")}${fld("fp","Mot de passe","password")}${r?`<label style="font-weight:600">Je suis <select id="fr" style="${sel}"><option>Acheteur</option><option>Vendeur</option><option>Administrateur (démo)</option></select></label>`:""}<button class="btn" data-x="${r?"reg":"login"}">${r?"Créer mon compte":"Me connecter"}</button><button data-x="tog" style="color:var(--pri);font-weight:700">${r?"J’ai déjà un compte":"Pas de compte ? Inscrivez-vous"}</button>${r?"":'<button data-x="forgot" style="color:var(--mut)">Mot de passe oublié ?</button>'}<small style="color:var(--mut)">Version de démonstration : les comptes restent sur cet appareil.</small>`)};
+V.compte=()=>need(()=>`<h2>Mon compte</h2>`+box(`<div><b style="font-size:1.2rem">${esc(u().nom)}</b><br><span style="color:var(--mut)">${esc(u().email)} · ${esc(u().role)}</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">${lnk("commandes","Mes commandes")}${lnk("messages","Messagerie")}${lnk("notifs","Notifications")}${lnk("compare","Comparateur")}${u().role!="Acheteur"?lnk("annonces","Mes annonces")+lnk("vendre","Publier")+`<button class="btn o" data-x="shop" data-v="${esc(shop())}">Ma boutique</button>`:""}${u().role.startsWith("Admin")?lnk("admin","Administration"):""}</div>
+<label style="font-weight:600">Ma ville <select id="vl" style="${sel}">${window.BF_VILLES.map(c=>`<option ${c==D.ville?"selected":""}>${c}</option>`).join("")}</select></label>
+<button class="btn" style="background:var(--or)" data-x="out">Se déconnecter</button>`));
+V.vendre=()=>need(()=>`<h2>Publier une annonce</h2>`+box(`${fld("an","Titre de l’annonce")}<label style="font-weight:600;font-size:.9rem;display:grid;gap:4px">Rayon<select id="ar" style="${sel}">${R.map(r=>`<option value="${r.id}">${r.n}</option>`).join("")}</select></label>${fld("ap","Prix (F CFA)","number")}${fld("ac","Ville","text",D.ville)}${fld("ad","Description")}<label style="font-weight:600;font-size:.9rem;display:grid;gap:4px">Photo<input id="ai" type="file" accept="image/*"></label><button class="btn" data-x="pub">Publier</button>`));
+V.annonces=()=>need(()=>{const l=D.ads.filter(a=>a.v==shop());return `<h2>Mes annonces <a data-go="vendre">Nouvelle annonce</a></h2>`+(l.length?lst(l.map(a=>row(`<b>${esc(a.n)}</b><br><small>${fmt(a.p)} · ${rn(a.r)}</small>`,`<button class="btn o" data-p="${a.id}">Voir</button><button class="btn" style="background:#e11d48" data-x="del" data-v="${a.id}">Supprimer</button>`)).join("")):empty("Aucune annonce publiée","Publiez votre premier produit pour le montrer aux acheteurs.",'<button class="btn" data-go="vendre">Publier une annonce</button>'))});
+V.boutiques=()=>`<h2>Les boutiques</h2><div class="grid rg">${vend().map(v=>`<article class="card" data-x="shop" data-v="${esc(v.n)}"><img src="${A("assets/boutique-banniere.webp")}" style="aspect-ratio:16/7" alt=""><div class="b"><h3>${esc(v.n)} <span style="color:var(--ok)">${I("check",14)}</span></h3><small>${v.c} · ${v.k} annonce${v.k>1?"s":""} · ${STAR(v.s)}</small></div></article>`).join("")}</div>`;
+V.boutique=()=>{const n=S.rid,l=P.filter(p=>p.v==n),f=D.follow.includes(n);return `<section class="hero" style="min-height:0;grid-template-columns:1fr"><div style="position:relative;height:170px"><img src="${A("assets/boutique-banniere.webp")}" style="width:100%;height:100%;object-fit:cover" alt=""></div><div class="t"><h1 style="font-size:1.8rem">${esc(n)} <span style="color:var(--ok);font-size:1rem">${I("check",14)} Vérifié</span></h1><p>${l.length} annonce${l.length>1?"s":""} · ${D.follow.includes(n)?"Vous suivez cette boutique":"Boutique du marché"}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-x="fol" data-v="${esc(n)}">${f?"Ne plus suivre":"Suivre"}</button><button class="btn o" data-x="chat" data-v="${esc(n)}">Discuter</button><button class="btn o" data-x="share">Partager</button></div></div></section><h2>Les annonces de la boutique</h2>`+(l.length?`<div class="grid">${l.map(card).join("")}</div>`:empty("Aucune annonce","Cette boutique n’a pas encore publié de produit.","<button class='btn' data-go='vendre'>Publier une annonce</button>"))};
+V.messages=()=>need(()=>{const k=Object.keys(D.msgs);return `<h2>Messagerie</h2>`+(k.length?lst(k.map(v=>{const m=D.msgs[v],z=m[m.length-1];return row(`<b>${esc(v)}</b><br><small>${esc(z.t)}</small>`,`<button class="btn o" data-x="chat" data-v="${esc(v)}">Ouvrir</button>`)}).join("")):empty("Aucune conversation","Ouvrez une fiche produit et touchez « Discuter » pour écrire à un vendeur.",exploreBtn))});
+V.chat=()=>need(()=>{const v=S.rid,m=D.msgs[v]||[];return `<h2>${esc(v)} <a data-go="messages">Retour</a></h2><div class="card" style="cursor:default;padding:16px;max-width:640px;display:grid;gap:10px"><div id="cm" style="display:grid;gap:8px;min-height:200px;align-content:start">${m.map(x=>`<div style="justify-self:${x.me?"end":"start"};background:${x.me?"var(--pri)":"var(--soft)"};color:${x.me?"#fff":"var(--tx)"};padding:8px 14px;border-radius:16px;max-width:80%">${esc(x.t)}</div>`).join("")||'<small style="color:var(--mut)">Écrivez votre premier message.</small>'}</div><div style="display:flex;gap:8px"><input id="ct" placeholder="Votre message" style="${sel};flex:1"><button class="btn" data-x="send">Envoyer</button></div></div>`});
+V.commandes=()=>need(()=>`<h2>Mes commandes</h2>`+(D.orders.length?lst(D.orders.map((o,i)=>row(`<b>Commande du ${o.d}</b><br><small>${o.l.map(x=>`${x.q} × ${esc(x.n)}`).join(", ")}</small><br><b style="color:var(--pri)">${fmt(o.t)}</b>`,`<span class="tag">${o.s}</span>${o.s=="En attente"?`<button class="btn o" data-x="cancel" data-v="${i}">Annuler</button>`:""}`)).join("")):empty("Aucune commande","Vos commandes passées via WhatsApp apparaîtront ici.",exploreBtn)));
+V.notifs=()=>`<h2>Notifications</h2>`+(D.log.length?lst(D.log.map(n=>row(esc(n.t),`<small>${n.d}</small>`)).join("")):empty("Rien de nouveau","Vos commandes, messages et favoris s’afficheront ici.",exploreBtn));
+V.compare=()=>{const l=D.cmp.map(prod).filter(Boolean);return `<h2>Comparateur</h2>`+(l.length?`<div style="overflow-x:auto"><table class="card" style="cursor:default;border-collapse:collapse;min-width:420px"><tr><td></td>${l.map(p=>`<td style="padding:12px;text-align:center"><img src="${A(`assets/produits/${p.i}.webp`)}" style="width:110px;margin:auto;border-radius:12px" alt=""><b>${esc(p.n)}</b></td>`).join("")}</tr>${[["Prix",p=>fmt(p.p)],["Vendeur",p=>esc(p.v)],["Ville",p=>p.c],["Note",p=>STAR(p.s)],["Rayon",p=>rn(p.r)]].map(([k,f])=>`<tr style="border-top:1px solid var(--line)"><td style="padding:10px;font-weight:700">${k}</td>${l.map(p=>`<td style="padding:10px;text-align:center">${f(p)}</td>`).join("")}</tr>`).join("")}</table></div><p style="margin-top:12px"><button class="btn o" data-x="cclr">Vider le comparateur</button></p>`:empty("Rien à comparer","Ouvrez un produit et touchez « Comparer » (3 produits maximum).",exploreBtn))};
+V.admin=()=>need(()=>!u().role.startsWith("Admin")?empty("Accès réservé","Cette page est réservée aux administrateurs.",""):`<h2>Administration</h2><div class="grid" style="margin-bottom:18px">${[["Annonces",P.length],["Boutiques",vend().length],["Comptes",Object.keys(D.acct).length],["Commandes",D.orders.length]].map(([k,v])=>`<div class="card" style="cursor:default;padding:18px"><div style="font-size:1.8rem;font-weight:800">${v}</div><small>${k}</small></div>`).join("")}</div><h2>Modération des annonces</h2>`+lst(P.map(p=>row(`<b>${esc(p.n)}</b><br><small>${esc(p.v)} · ${fmt(p.p)}</small>`,`<button class="btn" style="background:#e11d48" data-x="hide" data-v="${p.id}">Retirer</button>`)).join("")));
+
+const _r=render;
+render=function(){_r();const f=V[S.view];if(f){clearInterval(heroT);$("#app").innerHTML=f();scrollTo({top:0})}
+ $("#tabs").insertAdjacentHTML("beforeend",[["boutiques","Boutiques"],["vendre","Vendre"]].map(([k,l])=>`<button data-go="${k}" class="${S.view==k?"on":""}">${l}</button>`).join(""));bar()};
+function bar(){const g=document.querySelector("#app .grid");if(!g||!["rayon","search"].includes(S.view))return;
+ g.insertAdjacentHTML("beforebegin",`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px"><select id="ft" aria-label="Trier" style="${sel}"><option value="">Trier</option><option value="a">Prix croissant</option><option value="d">Prix décroissant</option></select><select id="fv" aria-label="Ville" style="${sel}"><option value="">Toutes les villes</option>${[...new Set(P.map(p=>p.c))].map(c=>`<option>${c}</option>`).join("")}</select><input id="fm" type="number" min="0" placeholder="Prix max (F)" aria-label="Prix maximum" style="${sel}"></div>`);
+ const ap=()=>{const t=$("#ft").value,v=$("#fv").value,m=+$("#fm").value||1e12,c=[...g.children];c.forEach(e=>{const p=prod(e.dataset.p);e.hidden=!(p.c==(v||p.c)&&p.p<=m)});if(t)c.sort((a,b)=>(prod(a.dataset.p).p-prod(b.dataset.p).p)*(t=="a"?1:-1)).forEach(e=>g.append(e))};
+ ["ft","fv","fm"].forEach(i=>$("#"+i).oninput=ap)}
+const _s=showP;
+showP=function(id){_s(id);const p=prod(id),t=document.querySelector("#m .pd .t");if(!t)return;
+ t.insertAdjacentHTML("beforeend",`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o" data-x="chat" data-v="${esc(p.v)}">Discuter</button><button class="btn o" data-x="cmp" data-v="${p.id}">Comparer</button><button class="btn o" data-x="shop" data-v="${esc(p.v)}">Voir la boutique</button></div>`)};
+
+function img(f){return new Promise(ok=>{if(!f)return ok(null);const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/webp",.78))};i.src=r.result};r.readAsDataURL(f)})}
+const val=i=>(document.getElementById(i)||{}).value||"";
+function open(v,rid){S.reg=false;go(v,rid)}
+document.addEventListener("click",async e=>{
+ if(e.target.closest("#pub,#pub2")){e.stopPropagation();return open("vendre")}
+ const t=e.target.closest("[data-x]");if(!t){if(e.target.closest("#order"))setTimeout(()=>{const ids=Object.keys(S.cart);if(!ids.length)return;const l=ids.map(i=>({n:prod(i).n,q:S.cart[i],p:prod(i).p}));D.orders.unshift({d:new Date().toLocaleDateString("fr-FR"),l,t:l.reduce((a,x)=>a+x.p*x.q,0),s:"En attente"});note("Commande envoyée au vendeur");S.cart={};save();sv();badges();drawCart();toast("Commande enregistrée")},50);return}
+ const x=t.dataset.x,v=t.dataset.v;
+ if(x=="tog"){S.reg=!S.reg;render()}
+ else if(x=="forgot")toast("Un lien de réinitialisation serait envoyé à votre e-mail");
+ else if(x=="reg"){const em=val("fe").trim().toLowerCase();if(!em||val("fp").length<4||!val("fn"))return toast("Remplissez le nom, l’e-mail et un mot de passe de 4 caractères");D.acct[em]={nom:val("fn"),email:em,pw:val("fp"),role:val("fr"),boutique:val("fs")||val("fn")};D.user=D.acct[em];note("Bienvenue sur "+BRAND);sv();open(S.next||"compte");S.next=null}
+ else if(x=="login"){const a=D.acct[val("fe").trim().toLowerCase()];if(!a||a.pw!=val("fp"))return toast("E-mail ou mot de passe incorrect");if(a.susp)return toast("Ce compte est suspendu");D.user=a;sv();open(S.next||"compte");S.next=null}
+ else if(x=="out"){D.user=null;sv();open("home")}
+ else if(x=="pub"){const n=val("an").trim(),p=+val("ap");if(!n||!p)return toast("Indiquez un titre et un prix");const f=document.getElementById("ai").files[0],im=await img(f),id=Date.now(),a={id,n,r:val("ar"),p,v:shop(),c:val("ac")||D.ville,s:5,i:"u"+id,img:im||`assets/rayons/rayon-${val("ar")}.webp`};D.ads.push(a);ASSETS[`assets/produits/${a.i}.webp`]=a.img;P.unshift(a);note("Annonce publiée : "+n);sv();toast("Annonce publiée");open("annonces")}
+ else if(x=="del"){D.ads=D.ads.filter(a=>a.id!=v);const i=P.findIndex(p=>p.id==v);if(i>=0)P.splice(i,1);sv();toast("Annonce supprimée");render()}
+ else if(x=="shop"){closeAll();open("boutique",v)}
+ else if(x=="fol"){const i=D.follow.indexOf(v);i<0?D.follow.push(v):D.follow.splice(i,1);sv();render()}
+ else if(x=="share"){try{navigator.clipboard.writeText(location.href);toast("Lien copié")}catch(e){toast("Copiez l’adresse de la page")}}
+ else if(x=="chat"){if(!u()){S.next="messages";closeAll();return open("connexion")}closeAll();open("chat",v)}
+ else if(x=="send"){const m=val("ct").trim(),v=S.rid;if(!m)return;(D.msgs[v]=D.msgs[v]||[]).push({me:1,t:m});sv();render();setTimeout(()=>{D.msgs[v].push({me:0,t:"Bonjour, merci pour votre message. Je vous réponds dans un instant."});note("Nouveau message de "+v);sv();if(S.view=="chat")render()},1200)}
+ else if(x=="cancel"){D.orders[v].s="Annulée";sv();render()}
+ else if(x=="cmp"){if(!D.cmp.includes(+v)){if(D.cmp.length>=4)return toast("4 produits maximum");D.cmp.push(+v)}sv();closeAll();open("compare")}
+ else if(x=="cclr"){D.cmp=[];sv();render()}
+ else if(x=="hide"){D.hidden.push(+v);const i=P.findIndex(p=>p.id==v);if(i>=0)P.splice(i,1);D.ads=D.ads.filter(a=>a.id!=v);sv();toast("Annonce retirée");render()}
+});
+document.addEventListener("change",e=>{if(e.target.id=="vl"){D.ville=e.target.value;sv();toast("Ville enregistrée")}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-f]")&&e.target.closest("[data-f]").classList.contains("fav")&&!e.target.closest("[data-f]").classList.contains("on"))note("Produit ajouté aux favoris")},true);
+const hd=document.getElementById("th");
+
+window.MBF={V,D,sv,note,row,lst,box,fld,sel,esc,need,shop};
+render();
+})();

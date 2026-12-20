@@ -1,0 +1,22 @@
+/* Espace vendeur mobile */@media(max-width:860px){.shell.vd{grid-template-columns:minmax(0,1fr)!important}
+.shell.vd main{max-width:none!important}
+.vt{display:none!important}
+.svt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:20;background:var(--bg);margin:0 0 12px;padding:6px 0}
+.svt::-webkit-scrollbar{display:none}
+.svt button{flex:none;padding:8px 14px;border-radius:999px;font-size:.8rem;font-weight:600;color:var(--tx);background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.svt button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.kp{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.kp>div{padding:12px!important}
+.kp b{font-size:1.5rem!important;margin:6px 0 2px!important}
+.shell.vd #app>div[style*="flex-wrap"] .btn{flex:1 1 calc(50% - 6px);padding:12px 10px!important;justify-content:center}
+.pg:has([data-q=pick]){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+[data-q=pick] small{display:none}
+[data-q=pick] h3{font-size:.72rem!important;min-height:2.6em}
+[data-q=pick] .b{padding:6px!important}
+}
+@media(max-width:860px){#app>div[style*="margin:20px 0 24px"]{margin:12px 0 16px!important;gap:4px!important;flex-wrap:nowrap!important}
+#app>div[style*="margin:20px 0 24px"]>div{gap:6px!important;font-size:.72rem!important}
+#app>div[style*="margin:20px 0 24px"] b{width:24px!important;height:24px!important;font-size:.7rem!important;flex:none}
+}
+.bn button.pub{color:var(--pri)!important;font-weight:700}
+.bn button.pub i{background:linear-gradient(135deg,#ff6a00,#ff9a3c);color:#fff;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;margin-top:-20px;box-shadow:0 4px 12px #ff6a0066}

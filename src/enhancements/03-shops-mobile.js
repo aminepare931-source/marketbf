@@ -1,0 +1,5 @@
+// Liste des boutiques en cartes (mobile)
+const bsh=()=>{const m={};P.forEach(p=>{(m[p.v]=m[p.v]||{n:p.v,c:p.c,l:[]}).l.push(p)});return Object.values(m)};
+const ini=n=>n.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const brender=()=>`<div class="sbh"><b>Boutiques</b><small>Des entrepreneurs près de chez vous</small></div>`+bsh().map(s=>{const st=(s.l.reduce((a,p)=>a+p.s,0)/s.l.length).toFixed(1),fol=(D.follow||[]).includes(s.n);return `<article class="sbr"><div class="sbt" data-x="shop" data-v="${esc(s.n)}"><b class="sba">${ini(s.n)}</b><div class="sbi"><div><b>${esc(s.n)}</b> <span class="sbv">✓ Vérifié</span></div><small>${esc(s.c)} · ★ ${st} · ${s.l.length} produit${s.l.length>1?"s":""}</small></div><button class="btn o sbf" data-x="fol" data-v="${esc(s.n)}">${fol?"Suivi":"+ Suivre"}</button></div><div class="sbp">${s.l.slice(0,3).map(p=>`<div class="amc-t" data-p="${p.id}"><img ${IMG(`assets/produits/${p.i}.webp`)} alt=""><b>${fmt(p.p)}</b></div>`).join("")}</div></article>`}).join("");
+const b0=V.boutiques;V.boutiques=()=>mob()?brender():b0();

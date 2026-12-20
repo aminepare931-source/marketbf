@@ -1,0 +1,58 @@
+/* Catégories mobile façon Alibaba */.amc{display:flex;height:calc(100dvh - 215px);min-height:420px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.amc-l{width:92px;flex:none;overflow-y:auto;background:var(--bg);scrollbar-width:none}
+.amc-l::-webkit-scrollbar{display:none}
+.amc-i{display:block;width:100%;padding:16px 6px;font-size:.78rem;line-height:1.25;text-align:center;color:var(--tx);position:relative;border:0;background:none;font-weight:500}
+.amc-i.on{background:var(--card);color:var(--price);font-weight:700}
+.amc-i.on::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;background:var(--pri);border-radius:0 3px 3px 0}
+.amc-r{flex:1;min-width:0;overflow-y:auto;padding:12px}
+.amc-ban{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:16/7;margin-bottom:12px;background:var(--soft)}
+.amc-ban img{width:100%;height:100%;object-fit:cover;display:block}
+.amc-ban div{position:absolute;inset:0;background:linear-gradient(90deg,#0b1430d0,#0b143000);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:14px}
+.amc-ban b{font-size:1.1rem}
+.amc-ban small{opacity:.85}
+.amc-h{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px}
+.amc-h b{font-size:.9rem}
+.amc-h button{color:var(--lnk);font-size:.8rem;font-weight:600}
+.amc-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+.amc-t{display:flex;flex-direction:column;gap:3px;font-size:.72rem;line-height:1.25;cursor:pointer}
+.amc-t img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--soft)}
+.amc-t span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.amc-t b{color:var(--price);font-size:.78rem}
+.amc-e{text-align:center;color:var(--mut);padding:30px 8px;display:grid;gap:14px;font-size:.85rem}
+/* Correctif étiquette Grossiste */.badge[style*="top:auto"]{top:auto!important;bottom:8px!important;background:#7a3cff!important}
+/* Accueil mobile façon Alibaba */.amh{display:none;background:var(--card);border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padding:12px}
+.amh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.amh-h b{font-size:1rem;font-weight:800}
+.amh-h a{color:var(--lnk);font-size:.8rem;font-weight:600}
+.amh-r{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+.amh-r::-webkit-scrollbar{display:none}
+.amh-i{flex:none;width:30%!important}
+.amh-i b{color:var(--price)!important;font-size:.92rem!important;order:2;font-weight:800}
+.amh-i span{order:3;color:var(--mut)}
+@media(max-width:860px){.amh{display:block}
+.top{background:linear-gradient(135deg,#ff6a00,#ff8a2b)!important;box-shadow:none!important}
+.lg{background:#fff!important;color:var(--pri)!important}
+.logo b{color:#14213d!important}
+.top small{color:#fff!important;opacity:.9}
+.shell .search{border:0!important;border-radius:999px!important;height:42px!important;box-shadow:0 2px 10px #0002;padding-left:16px!important}
+.shell .search .btn{border-radius:0 999px 999px 0!important}
+#app>.strip{display:grid!important;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:calc(20% - 8px);gap:12px 8px!important;overflow-x:auto;padding:12px 10px!important;scrollbar-width:none}
+#app>.strip::-webkit-scrollbar{display:none}
+#app>.strip .chip{width:auto!important;font-size:.68rem!important;gap:4px!important;line-height:1.15}
+#app>.strip .chip img{width:100%!important;max-width:54px;height:auto!important;aspect-ratio:1;margin:0 auto;border-radius:50%!important;object-fit:cover}
+.hb{min-height:150px!important}
+.hb .ht{max-width:64%!important;padding:14px!important}
+.hb .ht h1{font-size:1.1rem!important;line-height:1.2}
+.hb .ht p,.hb .ch{display:none!important}
+.hb .ht .btn{height:34px!important;padding:0 14px!important;font-size:.78rem!important;margin-top:8px}
+.trust{display:flex;overflow-x:auto;scrollbar-width:none}
+.trust div{flex:none;padding:9px 14px;border:0!important}
+.trust span{font-size:0}
+.trust b{font-size:.74rem;display:inline}
+.trust svg{width:20px;height:20px}
+#app>.grid{padding:8px!important;gap:8px!important}
+.card .b{padding:8px!important}
+.card h3{font-size:.8rem!important;min-height:2.5em}
+.card .p{font-size:1rem!important;margin:4px 0!important}
+.card small{font-size:.68rem!important}
+}

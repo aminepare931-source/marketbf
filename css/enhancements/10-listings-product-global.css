@@ -1,0 +1,63 @@
+.xan{display:grid;gap:10px;margin:0 0 14px}
+.xas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.xas>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid}
+.xas b{font-size:1.2rem;font-weight:800}
+.xas small{color:var(--mut);font-size:.72rem}
+.xar{display:flex;gap:8px}
+.xar input,.xar select{height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--card);color:var(--tx);min-width:0}
+.xar input{flex:1}
+.xac{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.xac button{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.8rem;font-weight:600;color:var(--tx)}
+.xac button i{font-style:normal;color:var(--mut);margin-left:2px}
+.xac button.xon{background:var(--pri);border-color:var(--pri);color:#fff}
+.xac button.xon i{color:#fff}
+.xab{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--soft);border:1px solid #ffc999;border-radius:10px;padding:10px;position:sticky;top:8px;z-index:12}
+.xab[hidden]{display:none}
+.xab b{margin-right:6px;font-size:.85rem}
+.xab button{padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:.78rem;font-weight:600;color:var(--tx)}
+.xab .xdanger{color:#d92d20;border-color:#d92d20}
+.ad{position:relative}
+.ad.xhid{display:none!important}
+.xsel{position:absolute;top:10px;left:10px;z-index:2}
+.xsel input{width:20px;height:20px;accent-color:var(--pri)}
+.xam{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.xq{padding:3px 9px;border-radius:999px;background:var(--bg);font-size:.7rem;font-weight:600;color:var(--mut)}
+.xq.q3{background:#dcfce7;color:#166534}
+.xq.q2{background:#fef3c7;color:#92400e}
+.xq.q1{background:#fee2e2;color:#991b1b}
+.xl{font-size:.75rem;font-weight:600;color:var(--lnk);text-decoration:underline;padding:2px 0}
+.xtip{font-size:.76rem;color:var(--mut);margin-top:6px}
+.xedit{cursor:text;border-bottom:1px dotted var(--mut)}
+.xpi{width:130px;height:34px;border:2px solid var(--pri);border-radius:6px;padding:0 8px;font-weight:700;background:var(--card);color:var(--tx)}
+.xaem{text-align:center;color:var(--mut);padding:24px}
+.xsh{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.xsh button,.xqq button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.78rem;font-weight:600;color:var(--tx)}
+.xqq{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.xqq small{width:100%;color:var(--mut)}
+.xfee{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:.85rem;margin-top:8px}
+.stk.xlow{background:#fee2e2!important;color:#b91c1c!important}
+.xclamp{max-height:150px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.xrv{margin:18px 0}
+.xrr{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+.xrt{flex:none;width:120px}
+@media(max-width:860px){.xas{grid-template-columns:repeat(2,minmax(0,1fr))}
+.xar{flex-wrap:wrap}
+.xar select{width:100%}
+}
+#xtop{position:fixed;right:14px;bottom:80px;width:44px;height:44px;border-radius:50%;background:var(--pri);color:#fff;font-size:1.4rem;font-weight:700;box-shadow:0 4px 14px #0004;z-index:25;opacity:0;pointer-events:none;transition:opacity .2s}
+#xtop.xshow{opacity:1;pointer-events:auto}
+#xoff{position:fixed;top:0;left:0;right:0;z-index:100;background:#b45309;color:#fff;text-align:center;font-size:.8rem;padding:6px;display:none}
+#xoff.xshow{display:block}
+.ad .in{align-items:flex-start!important;padding-left:48px!important}
+.xsel{top:26px!important;left:26px!important}
+.xan{margin-top:12px}
+@media(max-width:860px){.pp .pab{display:flex!important;flex-direction:row!important;gap:8px!important;background:var(--card)!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))!important;box-shadow:0 -4px 16px #0002!important;margin:0!important}
+.pp .pab .btn{width:auto!important;height:46px!important;border-radius:10px!important;font-size:.88rem!important;padding:0 10px!important;min-width:0;justify-content:center}
+.pp .pab .btn.o{flex:0 0 38%;order:0!important}
+.pp .pab .btn:not(.o){flex:1;order:1!important}
+.pp .rw{border-radius:8px!important}
+}
+#pt{white-space:nowrap}
+@media(max-width:860px){#pt{font-size:1.6rem!important}
+body.pv #xtop{bottom:78px}
+}

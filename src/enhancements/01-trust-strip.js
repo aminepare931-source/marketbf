@@ -1,0 +1,3 @@
+// Bandeau de réassurance de l'accueil
+const T=[["M12 3 4.5 6v5.5c0 4.8 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.7 7.5-9.5V6zM9 12l2.2 2.2L15.5 10","Vendeurs vérifiés","Boutiques contrôlées"],["M3 6h11v10H3zM14 9h4l3 3v4h-7zM7 18h.01M17 18h.01","Livraison près de chez vous","Dans votre ville"],["M2.5 5h19v14h-19zM2.5 10h19M6 15h4","Paiement à la livraison","Ou Mobile Money"],["M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.5-5.4A8.5 8.5 0 1 1 21 12z","Commande WhatsApp","Discutez avec le vendeur"]];
+const html=`<div class="trust">${T.map(t=>`<div><svg viewBox="0 0 24 24"><path d="${t[0]}"/></svg><span><b>${t[1]}</b>${t[2]}</span></div>`).join("")}</div>`;
