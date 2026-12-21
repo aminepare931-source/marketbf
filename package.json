@@ -1,11 +1,25 @@
 {
   "name": "marketbf",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Marché en ligne (produits, boutiques, live de vente) pour le Burkina Faso — nom provisoire",
   "scripts": {
-    "build": "node build.mjs",
-    "dev": "npx serve . -l 3000",
+    "dev": "next dev -p 3000",
+    "build:legacy": "node build.mjs",
+    "build": "node build.mjs && next build",
+    "start": "next start -p 3000",
+    "typecheck": "tsc --noEmit",
     "test": "python3 tests/smoke.py"
+  },
+  "dependencies": {
+    "next": "^15.5.31",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
   }
 }
