@@ -20,8 +20,8 @@ export function SiteFooter() {
             market<span className="text-brand">BF</span>
           </p>
           <p className="mt-2 max-w-[38ch] text-sm leading-relaxed text-white/70">
-            {BRAND_TAGLINE} pour le Burkina Faso : produits locaux, vendeurs
-            vérifiés, commande par WhatsApp.
+            {BRAND_TAGLINE} pour le Burkina Faso : produits locaux, annonces de
+            vendeurs, contact direct.
           </p>
         </div>
 

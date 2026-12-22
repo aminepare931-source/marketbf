@@ -76,7 +76,7 @@ export function HeroCarousel() {
               size="sm"
               className="whitespace-nowrap bg-brand text-ink hover:bg-brand-light"
             >
-              Découvrir les créations
+              Découvrir les rayons
               <Icon name="arrow" size={16} />
             </ButtonLink>
           </div>

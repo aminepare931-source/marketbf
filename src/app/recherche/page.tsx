@@ -95,7 +95,7 @@ export default async function SearchPage({ searchParams }: Props) {
       ) : (
         <section aria-labelledby="suggestions-title">
           <h2 id="suggestions-title" className="text-sm font-extrabold text-ink">
-            Rayons populaires
+            Rayons à parcourir
           </h2>
           <ul className="mt-2 flex flex-wrap gap-2">
             {SUGGESTIONS.map((entry) => (

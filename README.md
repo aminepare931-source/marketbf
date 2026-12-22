@@ -24,20 +24,20 @@ npm run dev                  # http://localhost:3000
 
 | Variable | Rôle | Défaut |
 |---|---|---|
-| `NEXT_PUBLIC_WHATSAPP` | Numéro WhatsApp de commande, format international sans « + » | `22600000000` (numéro de remplacement dans `src/lib/brand.ts`) |
+| `NEXT_PUBLIC_WHATSAPP` | Numéro WhatsApp de commande, format international sans « + » | vide (bouton de commande désactivé) |
 | `NEXT_PUBLIC_SITE_URL` | URL publique du site (metadataBase, images Open Graph, JSON-LD) | `http://localhost:3000` |
 
-> **À faire avant mise en ligne** : remplacer `NEXT_PUBLIC_WHATSAPP` par le vrai numéro du compte. Les liens « Commander sur WhatsApp » pointent aujourd'hui vers `wa.me/22600000000`.
+> **Commande WhatsApp** : tant que `NEXT_PUBLIC_WHATSAPP` est vide ou vaut le placeholder `22600000000`, le bouton « Commander sur WhatsApp » est désactivé et aucun lien `wa.me` n'est généré. Renseignez le vrai numéro puis reconstruisez (`NEXT_PUBLIC_*` est intégré au build).
 
 ## Ce qui est en place (étape 1)
 
 - **Fondations** : tokens de design dans `src/app/globals.css` (`@theme`), police Plus Jakarta Sans auto-hébergée (`src/fonts`, `next/font/local`), composants UI et layout (en-tête, barre latérale, rail panier, navigation mobile, pied de page).
-- **Accueil `/`** : bandeau des rayons, carrousel hero, bandeau réassurance, « Offres du jour », « Tendances de la semaine », « Tout le marché » avec onglets (Offres / Nouveautés / Populaires).
-- **Fiche produit `/produit/[id]`** : fil d'Ariane, galerie, badges, prix dégressif (−10 % dès 10 pièces, −20 % dès 50), coloris / stockage, quantité, ajout au panier, commande WhatsApp, carte boutique (nombre d'annonces réel), détails, produits similaires, JSON-LD `Product` (sans note agrégée, faute d'avis réels).
+- **Accueil `/`** : bandeau des rayons, carrousel hero, bandeau d'infos pratiques, « À découvrir », « Sélection de la semaine », « Tout le marché » avec onglets (Tous / Nouveautés / Occasion). Aucun classement par popularité ni note inventée.
+- **Fiche produit `/produit/[id]`** : fil d'Ariane, galerie, badges (Neuf / Occasion / Grossiste), prix dégressif réservé aux annonces Grossiste (−10 % dès 10 pièces, −20 % dès 50), coloris / stockage, quantité, ajout au panier, commande WhatsApp (désactivée sans numéro réel), carte boutique (nombre d'annonces réel), détails, produits similaires, JSON-LD `Product` (sans note agrégée, faute d'avis réels).
 - **Rayons** : `/rayons` (les 36 rayons avec compteur d'annonces réel) et `/rayon/[id]` (bannière, filtres Tout / Nouveautés / Grossistes / Occasion, tri par prix, état vide explicite).
 - **Recherche `/recherche?q=`** : produits, rayons et boutiques, insensible aux accents (« telephone » trouve « Téléphones »).
 - **Favoris `/favoris`** et **page 404**.
-- **Panier, favoris et ville** enregistrés dans le `localStorage` du navigateur (`mbf-next-cart`, `mbf-next-favorites`, `mbf-next-city`), synchronisés entre onglets. Le tiroir panier applique les prix dégressifs et génère le message WhatsApp.
+- **Panier, favoris et ville** enregistrés dans le `localStorage` du navigateur (`mbf-next-cart`, `mbf-next-favorites`, `mbf-next-city`), synchronisés entre onglets. Le tiroir panier applique les prix dégressifs des produits Grossiste et, si un numéro réel est configuré, génère le message WhatsApp.
 - **Accessibilité et charte** : contrastes vérifiés (≥ 4,5:1), focus visible, cibles ≥ 44 px, `prefers-reduced-motion` respecté, libellés de champs, pas de lien mort ni de faux bouton.
 
 ## Ce qui n'existe pas encore
@@ -52,9 +52,9 @@ Ces éléments ne sont pas construits et ne sont donc **pas annoncés comme disp
 
 Autres limites assumées :
 
-- le catalogue est un **mock** de 10 annonces reprises du site existant (`src/lib/data/products.ts`), sans stock ni avis ;
-- les prix dégressifs s'appliquent à tous les produits ;
-- aucun paiement n'est traité sur le site : la commande se conclut avec le vendeur (WhatsApp, Mobile Money ou à la livraison).
+- le catalogue est un **mock** de 10 annonces reprises du site existant (`src/lib/data/products.ts`), sans stock ni avis ; aucune note, aucun badge de vérification ni statistique de confiance n'est affiché ;
+- les prix dégressifs ne s'appliquent qu'aux annonces marquées « Grossiste » ;
+- aucun paiement n'est traité sur le site : la commande se conclut avec le vendeur (Mobile Money ou à la livraison). Le bouton WhatsApp reste désactivé tant que `NEXT_PUBLIC_WHATSAPP` n'est pas configuré.
 
 ## Structure
 
@@ -66,12 +66,12 @@ src/
     home/              HeroCarousel, RayonStrip, TrustStrip, DealsRow, HomeTabs
     product/           ProductCard, ProductGrid, ProductPurchase, RayonProducts, FavoritesList
     shop/              ShopProvider (panier/favoris/ville), CartDrawer, FavoriteButton, Toast
-    ui/                Button, Icon, Rating, SectionHeading, EmptyState
+    ui/                Button, Icon, SectionHeading, EmptyState
   lib/
-    brand.ts           nom, numéro WhatsApp, lien wa.me
+    brand.ts           nom, numéro WhatsApp, lien wa.me, drapeau WHATSAPP_READY
     data/              produits, rayons, villes, contenus d'accueil (mock)
     types.ts           types Category, Product
-    format.ts, cn.ts   formatage prix / note, concaténation de classes
+    format.ts, cn.ts   formatage prix, concaténation de classes
   fonts/               Plus Jakarta Sans (400 à 800, woff2)
 public/
   assets/              images produits, rayons, hero, icônes (reprises du site existant)
@@ -88,7 +88,7 @@ L'étape 1 s'appuie sur des types (`src/lib/types.ts`) et des données mock (`sr
 Le projet se déploie tel quel sur Vercel (ou tout hébergeur Node.js) :
 
 1. importer le dépôt, choisir la branche `nextjs` (puis `main` après fusion) ;
-2. définir `NEXT_PUBLIC_WHATSAPP` et `NEXT_PUBLIC_SITE_URL` ;
+2. définir `NEXT_PUBLIC_SITE_URL`, et `NEXT_PUBLIC_WHATSAPP` seulement si un vrai numéro est disponible (sinon laisser vide) ;
 3. build `npm run build`, démarrage `npm run start`.
 
 ## Ancien site

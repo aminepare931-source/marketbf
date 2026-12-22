@@ -4,13 +4,20 @@ export const DEFAULT_CITY = "Ouagadougou";
 
 /**
  * Numéro WhatsApp de commande, au format international sans « + ».
- * À remplacer par le numéro réel du compte (ou via NEXT_PUBLIC_WHATSAPP).
+ * Tant qu'il est vide ou qu'il vaut le placeholder, le bouton de commande
+ * reste désactivé : aucun lien ne doit envoyer vers un faux numéro.
  */
-export const WHATSAPP_NUMBER =
-  process.env.NEXT_PUBLIC_WHATSAPP ?? "22600000000";
+const RAW_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP ?? "").replace(
+  /\D/g,
+  "",
+);
+
+export const WHATSAPP_NUMBER = RAW_WHATSAPP;
+export const WHATSAPP_READY =
+  RAW_WHATSAPP.length >= 8 && RAW_WHATSAPP !== "22600000000";
 
 export const SITE_DESCRIPTION =
-  "marketBF : achetez et vendez près de chez vous. Produits, boutiques et vendeurs vérifiés au Burkina Faso.";
+  "marketBF : achetez et vendez près de chez vous. Produits, boutiques et annonces locales au Burkina Faso.";
 
 export function whatsappLink(message: string) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;

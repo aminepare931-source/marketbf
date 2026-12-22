@@ -7,7 +7,7 @@ import { useShop } from "@/components/shop/ShopProvider";
 import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/format";
 import { priceForQty } from "@/lib/data/products";
-import { whatsappLink } from "@/lib/brand";
+import { WHATSAPP_READY, whatsappLink } from "@/lib/brand";
 import type { Product } from "@/lib/types";
 
 export function ProductPurchase({ product }: { product: Product }) {
@@ -18,6 +18,7 @@ export function ProductPurchase({ product }: { product: Product }) {
 
   const unitPrice = priceForQty(product, qty);
   const total = unitPrice * qty;
+  const wholesale = Boolean(product.wholesale);
 
   const options = [
     product.colors ? `coloris ${colorIndex + 1}` : "",
@@ -116,7 +117,7 @@ export function ProductPurchase({ product }: { product: Product }) {
 
         <div className="text-right">
           <p className="text-xs text-muted">
-            {qty >= 10 ? (
+            {wholesale && qty >= 10 ? (
               <>
                 Prix unitaire dégressif :{" "}
                 <b className="tnum text-ink-soft">{formatPrice(unitPrice)}</b>
@@ -142,16 +143,29 @@ export function ProductPurchase({ product }: { product: Product }) {
           <Icon name="cart" size={18} />
           Ajouter au panier
         </Button>
-        <ButtonLink
-          href={whatsappLink(message)}
-          external
-          variant="whatsapp"
-          size="lg"
-        >
-          <Icon name="msg" size={18} />
-          Commander sur WhatsApp
-        </ButtonLink>
+        {WHATSAPP_READY ? (
+          <ButtonLink
+            href={whatsappLink(message)}
+            external
+            variant="whatsapp"
+            size="lg"
+          >
+            <Icon name="msg" size={18} />
+            Commander sur WhatsApp
+          </ButtonLink>
+        ) : (
+          <Button variant="whatsapp" size="lg" disabled>
+            <Icon name="msg" size={18} />
+            WhatsApp bientôt disponible
+          </Button>
+        )}
       </div>
+
+      {!WHATSAPP_READY && (
+        <p className="text-xs text-muted">
+          Le numéro de commande n&apos;est pas encore configuré.
+        </p>
+      )}
 
       <p className="flex items-center gap-1.5 text-xs text-muted">
         <Icon name="shield" size={14} className="text-success" />

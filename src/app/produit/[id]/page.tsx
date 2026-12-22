@@ -6,7 +6,6 @@ import { ProductGrid } from "@/components/product/ProductGrid";
 import { ProductPurchase } from "@/components/product/ProductPurchase";
 import { FavoriteButton } from "@/components/shop/FavoriteButton";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { Rating } from "@/components/ui/Rating";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/cn";
@@ -57,12 +56,6 @@ export default async function ProductPage({ params }: Params) {
   const condition = productCondition(product);
   const tiers = productTiers(product);
   const vendorProducts = searchByVendor(product.vendor);
-  const vendorRating =
-    Math.round(
-      (vendorProducts.reduce((sum, entry) => sum + entry.rating, 0) /
-        vendorProducts.length) *
-        10,
-    ) / 10;
   const related = relatedProducts(product, 4);
 
   const description = `${product.name} est proposé par ${product.vendor}, à ${product.city}. ${
@@ -75,7 +68,7 @@ export default async function ProductPage({ params }: Params) {
       : ""
   }${
     product.colors?.length ? " Plusieurs coloris au choix." : ""
-  } Avant de commander, échangez avec le vendeur sur WhatsApp pour confirmer les détails et les modalités de livraison.`;
+  } Avant de commander, échangez avec le vendeur pour confirmer les détails et les modalités de livraison.`;
 
   const crumbs = [
     { label: "Accueil", href: "/" },
@@ -86,9 +79,9 @@ export default async function ProductPage({ params }: Params) {
 
   const infoItems: { icon: IconName; title: string; text: string }[] = [
     {
-      icon: "shield",
-      title: "Vendeur vérifié",
-      text: `${product.vendor} est une boutique contrôlée.`,
+      icon: "msg",
+      title: "Contact direct",
+      text: "Échangez avec le vendeur pour confirmer les détails.",
     },
     {
       icon: "truck",
@@ -208,14 +201,7 @@ export default async function ProductPage({ params }: Params) {
               <h1 className="text-balance text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">
                 {product.name}
               </h1>
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                <Rating value={product.rating} size={15} />
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-success">
-                  <Icon name="check" size={14} />
-                  Vendeur vérifié
-                </span>
-              </div>
-              <p className="mt-1.5 text-sm text-muted">
+              <p className="mt-2 text-sm text-muted">
                 Vendu par{" "}
                 <b className="font-semibold text-ink-soft">{product.vendor}</b>
               </p>
@@ -230,33 +216,35 @@ export default async function ProductPage({ params }: Params) {
 
             <ProductPurchase product={product} />
 
-            <section
-              aria-labelledby="tiers-title"
-              className="rounded-md border border-line bg-canvas p-3"
-            >
-              <h2
-                id="tiers-title"
-                className="flex items-center gap-1.5 text-sm font-bold text-ink"
+            {tiers.length > 0 && (
+              <section
+                aria-labelledby="tiers-title"
+                className="rounded-md border border-line bg-canvas p-3"
               >
-                <Icon name="package" size={16} className="text-brand-strong" />
-                Prix dégressif
-              </h2>
-              <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
-                {tiers.map((tier) => (
-                  <div
-                    key={tier.label}
-                    className="rounded-sm border border-line bg-surface px-2 py-2"
-                  >
-                    <dt className="text-[11px] font-semibold text-muted">
-                      {tier.label}
-                    </dt>
-                    <dd className="tnum text-sm font-extrabold text-price">
-                      {formatPrice(tier.price)}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
+                <h2
+                  id="tiers-title"
+                  className="flex items-center gap-1.5 text-sm font-bold text-ink"
+                >
+                  <Icon name="package" size={16} className="text-brand-strong" />
+                  Prix dégressif
+                </h2>
+                <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
+                  {tiers.map((tier) => (
+                    <div
+                      key={tier.label}
+                      className="rounded-sm border border-line bg-surface px-2 py-2"
+                    >
+                      <dt className="text-[11px] font-semibold text-muted">
+                        {tier.label}
+                      </dt>
+                      <dd className="tnum text-sm font-extrabold text-price">
+                        {formatPrice(tier.price)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
 
           </div>
         </div>
@@ -322,8 +310,7 @@ export default async function ProductPage({ params }: Params) {
               <p className="text-xs text-muted">{product.city}</p>
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm">
-            <Rating value={vendorRating} size={14} />
+          <div className="mt-3 border-t border-line pt-3">
             <span className="tnum text-xs text-muted">
               {vendorProducts.length} annonce
               {vendorProducts.length > 1 ? "s" : ""} en ligne

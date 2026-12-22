@@ -12,7 +12,6 @@ export type Product = {
   price: number;
   vendor: string;
   city: string;
-  rating: number;
   image: string;
   condition?: "Neuf" | "Occasion";
   wholesale?: boolean;

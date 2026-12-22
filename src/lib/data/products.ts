@@ -2,8 +2,9 @@ import { CATEGORIES, getCategory } from "@/lib/data/categories";
 import type { Product } from "@/lib/types";
 
 /**
- * Catalogue de démonstration repris à l'identique du site actuel.
- * Aucune donnée inventée : ce sont les 10 annonces existantes.
+ * Catalogue de démonstration : les 10 annonces reprises du site existant.
+ * Les notes et badges de vérification ont été retirés : aucune donnée réelle
+ * ne permet de les justifier.
  */
 export const PRODUCTS: Product[] = [
   {
@@ -13,7 +14,6 @@ export const PRODUCTS: Product[] = [
     price: 85000,
     vendor: "Maison Confort",
     city: "Ouagadougou",
-    rating: 4.8,
     image: "/assets/produits/cafetiere.webp",
   },
   {
@@ -23,7 +23,6 @@ export const PRODUCTS: Product[] = [
     price: 12000,
     vendor: "Optique du Faso",
     city: "Bobo-Dioulasso",
-    rating: 4.6,
     image: "/assets/produits/lunettes.webp",
     colors: ["#3b2a20", "#0f1b3d"],
   },
@@ -34,7 +33,6 @@ export const PRODUCTS: Product[] = [
     price: 340000,
     vendor: "Faso Tech",
     city: "Ouagadougou",
-    rating: 4.9,
     image: "/assets/produits/drone.webp",
   },
   {
@@ -44,7 +42,6 @@ export const PRODUCTS: Product[] = [
     price: 175000,
     vendor: "Faso Tech",
     city: "Ouagadougou",
-    rating: 4.7,
     image: "/assets/produits/tv.webp",
   },
   {
@@ -54,7 +51,6 @@ export const PRODUCTS: Product[] = [
     price: 295000,
     vendor: "Game Zone",
     city: "Bobo-Dioulasso",
-    rating: 4.8,
     image: "/assets/produits/console.webp",
   },
   {
@@ -64,7 +60,6 @@ export const PRODUCTS: Product[] = [
     price: 65000,
     vendor: "Faso Tech",
     city: "Ouagadougou",
-    rating: 4.5,
     image: "/assets/produits/montre.webp",
     wholesale: true,
     minQty: 5,
@@ -77,7 +72,6 @@ export const PRODUCTS: Product[] = [
     price: 420000,
     vendor: "Studio Lumière",
     city: "Ouagadougou",
-    rating: 4.9,
     image: "/assets/produits/appareil-photo.webp",
   },
   {
@@ -87,7 +81,6 @@ export const PRODUCTS: Product[] = [
     price: 18000,
     vendor: "Phone Plus",
     city: "Bobo-Dioulasso",
-    rating: 4.4,
     image: "/assets/produits/ecouteurs.webp",
     condition: "Occasion",
     colors: ["#e2e8f0", "#0f1b3d"],
@@ -99,7 +92,6 @@ export const PRODUCTS: Product[] = [
     price: 45000,
     vendor: "Game Zone",
     city: "Bobo-Dioulasso",
-    rating: 4.6,
     image: "/assets/produits/enceinte.webp",
     wholesale: true,
     minQty: 5,
@@ -112,7 +104,6 @@ export const PRODUCTS: Product[] = [
     price: 135000,
     vendor: "Faso Tech",
     city: "Ouagadougou",
-    rating: 4.8,
     image: "/assets/rayons/rayon-telephones.webp",
     wholesale: true,
     minQty: 5,
@@ -133,14 +124,19 @@ export function productCondition(product: Product) {
   return product.condition ?? "Neuf";
 }
 
-/** Prix dégressif : −10 % dès 10 pièces, −20 % dès 50 pièces. */
+/**
+ * Prix dégressif réservé aux annonces marquées « Grossiste ».
+ * −10 % dès 10 pièces, −20 % dès 50 pièces.
+ */
 export function priceForQty(product: Product, qty: number) {
+  if (!product.wholesale) return product.price;
   if (qty >= 50) return Math.round(product.price * 0.8);
   if (qty >= 10) return Math.round(product.price * 0.9);
   return product.price;
 }
 
 export function productTiers(product: Product) {
+  if (!product.wholesale) return [];
   return [
     { min: 1, label: "1–9 pièces", price: priceForQty(product, 1) },
     { min: 10, label: "10–49 pièces", price: priceForQty(product, 10) },
@@ -202,35 +198,6 @@ export function matchingCategories(query: string) {
   return CATEGORIES.filter((category) =>
     normalize(category.name).includes(needle),
   );
-}
-
-export type Shop = {
-  name: string;
-  city: string;
-  products: Product[];
-  rating: number;
-};
-
-export function shops(): Shop[] {
-  const grouped = new Map<string, Product[]>();
-  for (const product of PRODUCTS) {
-    const list = grouped.get(product.vendor) ?? [];
-    list.push(product);
-    grouped.set(product.vendor, list);
-  }
-
-  return [...grouped.entries()]
-    .map(([name, list]) => ({
-      name,
-      city: list[0].city,
-      products: list,
-      rating:
-        Math.round(
-          (list.reduce((sum, product) => sum + product.rating, 0) / list.length) *
-            10,
-        ) / 10,
-    }))
-    .sort((a, b) => b.products.length - a.products.length);
 }
 
 export function searchByVendor(vendor: string) {

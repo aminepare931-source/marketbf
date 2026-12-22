@@ -3,13 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { useShop } from "@/components/shop/ShopProvider";
 import { formatPrice } from "@/lib/format";
 import { PRODUCTS, priceForQty } from "@/lib/data/products";
-import { whatsappLink } from "@/lib/brand";
+import { WHATSAPP_READY, whatsappLink } from "@/lib/brand";
 
 type Line = {
   id: number;
@@ -168,18 +168,32 @@ export function CartDrawer() {
               <span>Total</span>
               <span className="tnum text-price">{formatPrice(total)}</span>
             </div>
-            <ButtonLink
-              href={whatsappLink(message)}
-              external
-              variant="whatsapp"
-              size="lg"
-              className="w-full"
-            >
-              <Icon name="msg" size={18} />
-              Commander sur WhatsApp
-            </ButtonLink>
+            {WHATSAPP_READY ? (
+              <ButtonLink
+                href={whatsappLink(message)}
+                external
+                variant="whatsapp"
+                size="lg"
+                className="w-full"
+              >
+                <Icon name="msg" size={18} />
+                Commander sur WhatsApp
+              </ButtonLink>
+            ) : (
+              <Button
+                variant="whatsapp"
+                size="lg"
+                className="w-full"
+                disabled
+              >
+                <Icon name="msg" size={18} />
+                WhatsApp bientôt disponible
+              </Button>
+            )}
             <p className="text-center text-xs text-muted">
-              Paiement à convenir avec le vendeur.
+              {WHATSAPP_READY
+                ? "Paiement à convenir avec le vendeur."
+                : "Le numéro de commande n'est pas encore configuré."}
             </p>
           </footer>
         </>

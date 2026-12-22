@@ -5,7 +5,3 @@ const priceFormatter = new Intl.NumberFormat("fr-FR", {
 export function formatPrice(value: number) {
   return `${priceFormatter.format(value)} F`;
 }
-
-export function formatRating(value: number) {
-  return value.toFixed(1).replace(".", ",");
-}

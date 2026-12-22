@@ -8,12 +8,9 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PRODUCTS } from "@/lib/data/products";
 
 export default function HomePage() {
-  // Les 10 annonces existantes, classées par note : pas de score inventé.
-  const byRating = [...PRODUCTS].sort(
-    (a, b) => b.rating - a.rating || b.id - a.id,
-  );
-  const deals = byRating.slice(0, 8);
-  const trending = byRating.slice(0, 4);
+  // Ordre du catalogue de démonstration : pas de classement par popularité inventé.
+  const discover = PRODUCTS.slice(0, 8);
+  const selection = PRODUCTS.slice(0, 4);
 
   return (
     <div className="grid grid-cols-1 gap-3">
@@ -22,13 +19,13 @@ export default function HomePage() {
       <TrustStrip />
 
       <section>
-        <SectionHeading title="Offres du jour" href="/rayons" />
-        <DealsRow products={deals} />
+        <SectionHeading title="À découvrir" href="/rayons" />
+        <DealsRow products={discover} />
       </section>
 
       <section>
-        <SectionHeading title="Tendances de la semaine" href="/rayons" />
-        <ProductGrid products={trending} />
+        <SectionHeading title="Sélection de la semaine" href="/rayons" />
+        <ProductGrid products={selection} />
       </section>
 
       <section>

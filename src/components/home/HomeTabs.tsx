@@ -6,23 +6,25 @@ import { ProductGrid } from "@/components/product/ProductGrid";
 import { cn } from "@/lib/cn";
 import type { Product } from "@/lib/types";
 
-type TabId = "offres" | "nouveautes" | "populaires";
+type TabId = "tous" | "nouveautes" | "occasion";
 
 const TABS: { id: TabId; label: string; icon: IconName }[] = [
-  { id: "offres", label: "Offres", icon: "flame" },
+  { id: "tous", label: "Tous", icon: "grid" },
   { id: "nouveautes", label: "Nouveautés", icon: "sparkles" },
-  { id: "populaires", label: "Populaires", icon: "star" },
+  { id: "occasion", label: "Occasion", icon: "clock" },
 ];
 
 export function HomeTabs({ products }: { products: Product[] }) {
-  const [tab, setTab] = useState<TabId>("offres");
+  const [tab, setTab] = useState<TabId>("tous");
 
-  const sorted = useMemo(() => {
+  const visible = useMemo(() => {
     if (tab === "nouveautes") {
       return [...products].sort((a, b) => b.id - a.id);
     }
-    if (tab === "populaires") {
-      return [...products].sort((a, b) => b.rating - a.rating);
+    if (tab === "occasion") {
+      return products.filter(
+        (product) => (product.condition ?? "Neuf") === "Occasion",
+      );
     }
     return products;
   }, [products, tab]);
@@ -53,7 +55,7 @@ export function HomeTabs({ products }: { products: Product[] }) {
       </div>
 
       <div className="mt-3">
-        <ProductGrid products={sorted} />
+        <ProductGrid products={visible} />
       </div>
     </section>
   );

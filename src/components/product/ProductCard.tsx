@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { FavoriteButton } from "@/components/shop/FavoriteButton";
 import { Icon } from "@/components/ui/Icon";
-import { Rating } from "@/components/ui/Rating";
 import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/format";
 import { productCondition, productHref } from "@/lib/data/products";
@@ -58,17 +57,12 @@ export function ProductCard({ product, priority }: ProductCardProps) {
         <p className="tnum mt-1.5 text-lg font-extrabold leading-none text-price">
           {formatPrice(product.price)}
         </p>
-        <p className="mt-2 flex items-center gap-1 text-xs text-muted">
+        <p className="mt-2 flex min-w-0 items-center gap-1 text-xs text-muted">
           <Icon name="pin" size={12} />
-          {product.city}
-        </p>
-        <div className="mt-1 flex items-center justify-between gap-1">
-          <span className="flex items-center gap-1 text-xs font-medium text-success">
-            <Icon name="check" size={13} />
-            Vérifié
+          <span className="truncate">
+            {product.vendor} · {product.city}
           </span>
-          <Rating value={product.rating} />
-        </div>
+        </p>
       </div>
     </article>
   );

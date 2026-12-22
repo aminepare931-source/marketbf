@@ -99,7 +99,7 @@ export function RightRail() {
           <ol className="mt-3 grid gap-3">
             {[
               ["Cherchez", "Parcourez les rayons ou utilisez la recherche."],
-              ["Discutez", "Échangez avec le vendeur sur WhatsApp."],
+              ["Discutez", "Échangez avec le vendeur pour confirmer les détails."],
               ["Recevez", "Convenez du paiement et de la livraison."],
             ].map(([title, text], index) => (
               <li key={title} className="flex gap-3">
