@@ -207,3 +207,21 @@ main:has(>.cvw){padding:8px 8px 8px!important}
 .cp2>button{flex:none}
 .cp2 .sd{width:44px;height:44px}
 }
+
+/* Pastille de notifications non lues sur la cloche */
+header.top [data-go=notifs]{position:relative}
+header.top [data-go=notifs] .nbb{position:absolute;top:2px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e11d48;color:#fff;font-size:.62rem;font-weight:700;line-height:17px;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+
+/* Conversation : fiche produit réductible */
+.cvw>.cvp .cr{position:relative;padding-right:46px!important}
+.cvw>.cvp .cr>div{min-width:0}
+.cvpt{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--soft,#f2f3f7);color:var(--mut,#667);cursor:pointer}
+.cvpt svg{transform:rotate(-90deg);transition:transform .2s}
+.cvw>.cvp.cvp-min{padding:4px 10px!important}
+.cvw>.cvp.cvp-min .cr{padding:4px 46px 4px 8px!important;gap:10px;min-height:0;cursor:pointer!important}
+.cvw>.cvp.cvp-min .cr img{width:28px!important;height:28px!important;border-radius:7px!important}
+.cvw>.cvp.cvp-min .cr>div{display:flex;align-items:baseline;gap:8px;font-size:.8rem;white-space:nowrap;overflow:hidden}
+.cvw>.cvp.cvp-min .cr>div>div{overflow:hidden;text-overflow:ellipsis}
+.cvw>.cvp.cvp-min .cr>div>b{font-size:.8rem!important;flex:none}
+.cvw>.cvp.cvp-min .cvpt{width:26px;height:26px}
+.cvw>.cvp.cvp-min .cvpt svg{transform:rotate(90deg)}
