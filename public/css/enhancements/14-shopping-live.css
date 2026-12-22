@@ -171,11 +171,11 @@ to{opacity:0}
 .xlapg{align-items:end}
 .xlapg .fl{margin-top:0!important}
 
-/* Shopping en direct sur PC : menu et panier masquables */
-.lvpb{display:flex;gap:8px;margin-left:auto}
-.lvpbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:.85rem;font-weight:600;transition:border-color .2s,color .2s,background .2s}
-.lvpbtn:hover{border-color:var(--pri);color:var(--pri)}
-.lvpbtn.xon{background:var(--soft);border-color:var(--pri);color:var(--pri)}
+/* Sur PC, toutes les pages : menu et panier masquables */
+.lvpb{display:flex;gap:6px;margin-right:10px}
+.top .lvpbtn{background:#ffffff14!important;transition:background .2s,color .2s}
+.top .lvpbtn:hover{background:#ffffff2b!important}
+.top .lvpbtn.xon{background:var(--pri)!important}
 .shell.lvhl #side,.shell.lvhr #rp{display:none!important}
 .shell.lvhl{grid-template-columns:minmax(0,1fr) 345px!important}
 .shell.lvhr{grid-template-columns:230px minmax(0,1fr)!important}
