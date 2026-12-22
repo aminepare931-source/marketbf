@@ -172,8 +172,8 @@ to{opacity:0}
 .xlapg .fl{margin-top:0!important}
 
 /* Sur PC, toutes les pages : un bouton du menu masque le menu et le panier */
-.lvps{margin-bottom:6px;color:var(--mut)!important;border:1px dashed var(--line)!important}
-.lvps:hover{color:var(--pri)!important;border-color:var(--pri)!important}
+.lvps{display:grid;place-items:center;flex:none;width:38px!important;height:38px!important;min-height:38px;padding:0!important;margin:0 0 4px 6px;border-radius:10px;color:var(--mut);background:none;border:1px solid var(--line);transition:color .2s,border-color .2s}
+.lvps:hover{color:var(--pri);border-color:var(--pri)}
 .shell.lvhl #side,.shell.lvhr #rp{display:none!important}
 .shell.lvhl{grid-template-columns:minmax(0,1fr) 345px!important}
 .shell.lvhl.lvhr,.shell.lvhl:not(.lvr){grid-template-columns:minmax(0,1fr)!important}
@@ -183,3 +183,27 @@ to{opacity:0}
 .lvpt:hover{padding-left:12px;padding-right:12px}
 .lvptl{left:0;border-radius:0 12px 12px 0}
 @media(max-width:860px){.lvps,.lvpt{display:none!important}}
+
+/* Mobile : plus de place au centre sur Catégories et dans la conversation produit */
+@media(max-width:860px){
+main:has(>.amc){padding-left:8px!important;padding-right:8px!important}
+.amc-l{width:74px}
+.amc-i{padding:14px 4px;font-size:.72rem}
+.amc-r{padding:10px}
+main:has(>.cvw){padding:8px 8px 8px!important}
+.cvw{height:calc(100dvh - 64px - 16px)}
+.cvh{gap:8px;padding:10px 10px}
+.cvh>div{min-width:0}
+.cvh>div b{white-space:nowrap}
+.cvh>div small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.cvh>span[style*="flex:1"]{flex:1 1 0!important}
+.cvh [data-l]{margin-left:0!important;font-size:.72rem!important;padding:4px}
+.cvw>div[style*="padding:12px 14px"]{padding:8px 10px!important}
+.cvw>div[style*="padding:12px 14px"] .cr{padding:8px 10px!important;gap:10px}
+.cvw>div[style*="padding:12px 14px"] img{width:52px!important;height:52px!important}
+.qk{padding-left:10px!important;padding-right:10px!important}
+.cp2{gap:4px;padding:10px 8px 12px}
+.cp2 input{min-width:0;padding:11px 14px}
+.cp2>button{flex:none}
+.cp2 .sd{width:44px;height:44px}
+}

@@ -519,7 +519,7 @@ const lvpIco={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',hide:'<rect x="3" y="4"
 const lvpApply=()=>{const sh=document.querySelector(".shell"),sd=document.getElementById("side"),rp=document.getElementById("rp");if(!sh||!sd||!rp)return;
  sh.classList.remove("lvhl","lvhr");document.querySelectorAll(".lvpt").forEach(t=>t.remove());
  // bouton en haut du menu de gauche (remis en place si le menu est redessiné)
- if(!sd.querySelector(".lvps"))sd.insertAdjacentHTML("afterbegin",'<button type="button" class="si lvps" data-lvp="1" title="Masquer le menu et le panier"><i>'+IC(lvpIco.hide,20)+'</i>Masquer les panneaux</button>');
+ if(!sd.querySelector(".lvps"))sd.insertAdjacentHTML("afterbegin",'<button type="button" class="lvps" data-lvp="1" title="Masquer le menu et le panier" aria-label="Masquer le menu et le panier">'+IC(lvpIco.hide,20)+'</button>');
  // on regarde ce que la mise en page affiche normalement (sans nos classes)
  const hasL=getComputedStyle(sd).display!="none",hasR=getComputedStyle(rp).display!="none";
  const on=hasL&&LVPANH;sh.classList.toggle("lvhl",!!on);sh.classList.toggle("lvhr",!!(on&&hasR));sh.classList.toggle("lvr",hasR);
