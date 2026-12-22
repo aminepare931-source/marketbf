@@ -63,3 +63,5 @@
 <script src="/js/legacy/23-layout-fit.js"></script>
 <!-- Améliorations (généré par « npm run build » à partir de src/enhancements/) -->
 <script src="/js/enhancements.js"></script>
+<!-- Fin du démarrage : on affiche la page une fois construite (voir app/layout.tsx). -->
+<script>(function(){var d=document.documentElement,f=function(){requestAnimationFrame(function(){d.classList.remove('mbf-boot')})};if(document.fonts&&document.fonts.ready){Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,400)})]).then(f)}else f()})();</script>
