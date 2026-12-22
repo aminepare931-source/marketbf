@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/*
+  Tokens marketBF
+  Direction visuelle : marché populaire, chaleureux et dense, inspiré des places
+  de Bobo et Ouaga. Orange de marque sur surfaces neutres, encre bleu nuit,
+  blocs blancs, bordures franches, ombres discrètes.
+  Contraste vérifié : brand-strong #d14700 (4,55:1 sur blanc) pour les boutons
+  remplis, price #c43a00 (5,31:1) pour les prix, muted #5f6b7d (5,40:1).
+*/
+@theme {
+  --color-brand: #ff6a00;
+  --color-brand-strong: #d14700;
+  --color-brand-hover: #b53d00;
+  --color-brand-light: #ff8124;
+  --color-brand-soft: #fff1e6;
+  --color-brand-line: #ffd6b8;
+
+  --color-ink: #0f1c3f;
+  --color-ink-soft: #33415c;
+  --color-muted: #5f6b7d;
+  --color-link: #1a5fd0;
+
+  --color-canvas: #eef0f3;
+  --color-photo: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-line: #dfe3e9;
+  --color-line-strong: #c9d0da;
+
+  --color-price: #c43a00;
+  --color-success: #0b7a44;
+  --color-success-hover: #076034;
+  --color-success-soft: #e8f7ee;
+  --color-gold: #f5a623;
+  --color-danger: #d92d20;
+  --color-occasion: #5b6b80;
+  --color-wholesale: #6d28d9;
+
+  --color-nav: #131f3d;
+  --color-nav-muted: #b9c3dc;
+  --color-ink-hover: #1b2c58;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --shadow-card: 0 1px 2px rgb(15 28 63 / 0.06);
+  --shadow-lift: 0 10px 24px rgb(15 28 63 / 0.1);
+  --shadow-modal: 0 24px 60px rgb(15 28 63 / 0.28);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-strong);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-brand);
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    /* !important nécessaire pour passer devant les classes utilitaires Tailwind
+       (transition-*, animate-*) qui ont une spécificité supérieure à *. */
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Barre latérale : petit trait orange sur l'élément actif */
+@utility nav-active {
+  background: var(--color-brand-soft);
+  color: var(--color-price);
+  box-shadow: inset 3px 0 0 var(--color-brand);
+}
+
+/* Chiffres alignés dans les prix et tableaux */
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}

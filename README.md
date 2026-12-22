@@ -1,79 +1,96 @@
-# marketBF — marché en ligne (nom provisoire)
+# marketBF — Le marché en ligne (Next.js)
 
-Marketplace pour le Burkina Faso : produits, boutiques, vendeurs, panier, commandes, messagerie et **Shopping en direct** (live de vente).
-Le design s'inspire d'Amazon et d'Alibaba (mobile en priorité).
-
-> Le nom « marketBF » est **provisoire**. Il se change à un seul endroit : la constante `BRAND` dans `js/legacy/05-catalog-and-helpers.js`
-> (plus le `<title>` et les balises `<meta>` de `index.html`, et `manifest.webmanifest`).
+Réécriture de marketBF en **Next.js 16 (App Router) + TypeScript + Tailwind CSS v4**.
+Le site d'origine (HTML/CSS/JS statique) est conservé dans [`legacy/`](legacy/) pour référence ; la branche `main` contient toujours l'ancienne version.
 
 ## Démarrer
 
-Aucune installation nécessaire : c'est un site statique (HTML, CSS, JavaScript).
+Prérequis : Node.js 20.9 ou plus récent, npm.
 
 ```bash
-npm run dev            # sert le site sur http://localhost:3000   (ou : python3 -m http.server 3000)
+npm install
+cp .env.example .env.local   # facultatif en local, voir « Variables d'environnement »
+npm run dev                  # http://localhost:3000
 ```
 
-Ouvrir `index.html` directement dans le navigateur fonctionne aussi, mais la caméra du live demande `localhost` ou `https`.
+| Commande | Rôle |
+|---|---|
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Build de production (52 pages statiques + `/recherche` dynamique) |
+| `npm run start` | Serveur de production |
+| `npm run lint` | ESLint (config Next.js, `legacy/` ignoré) |
+
+## Variables d'environnement
+
+| Variable | Rôle | Défaut |
+|---|---|---|
+| `NEXT_PUBLIC_WHATSAPP` | Numéro WhatsApp de commande, format international sans « + » | `22600000000` (numéro de remplacement dans `src/lib/brand.ts`) |
+| `NEXT_PUBLIC_SITE_URL` | URL publique du site (metadataBase, images Open Graph, JSON-LD) | `http://localhost:3000` |
+
+> **À faire avant mise en ligne** : remplacer `NEXT_PUBLIC_WHATSAPP` par le vrai numéro du compte. Les liens « Commander sur WhatsApp » pointent aujourd'hui vers `wa.me/22600000000`.
+
+## Ce qui est en place (étape 1)
+
+- **Fondations** : tokens de design dans `src/app/globals.css` (`@theme`), police Plus Jakarta Sans auto-hébergée (`src/fonts`, `next/font/local`), composants UI et layout (en-tête, barre latérale, rail panier, navigation mobile, pied de page).
+- **Accueil `/`** : bandeau des rayons, carrousel hero, bandeau réassurance, « Offres du jour », « Tendances de la semaine », « Tout le marché » avec onglets (Offres / Nouveautés / Populaires).
+- **Fiche produit `/produit/[id]`** : fil d'Ariane, galerie, badges, prix dégressif (−10 % dès 10 pièces, −20 % dès 50), coloris / stockage, quantité, ajout au panier, commande WhatsApp, carte boutique (nombre d'annonces réel), détails, produits similaires, JSON-LD `Product` (sans note agrégée, faute d'avis réels).
+- **Rayons** : `/rayons` (les 36 rayons avec compteur d'annonces réel) et `/rayon/[id]` (bannière, filtres Tout / Nouveautés / Grossistes / Occasion, tri par prix, état vide explicite).
+- **Recherche `/recherche?q=`** : produits, rayons et boutiques, insensible aux accents (« telephone » trouve « Téléphones »).
+- **Favoris `/favoris`** et **page 404**.
+- **Panier, favoris et ville** enregistrés dans le `localStorage` du navigateur (`mbf-next-cart`, `mbf-next-favorites`, `mbf-next-city`), synchronisés entre onglets. Le tiroir panier applique les prix dégressifs et génère le message WhatsApp.
+- **Accessibilité et charte** : contrastes vérifiés (≥ 4,5:1), focus visible, cibles ≥ 44 px, `prefers-reduced-motion` respecté, libellés de champs, pas de lien mort ni de faux bouton.
+
+## Ce qui n'existe pas encore
+
+Ces éléments ne sont pas construits et ne sont donc **pas annoncés comme disponibles** dans l'interface (mention « Bientôt » dans la barre latérale et le pied de page) :
+
+- comptes clients et vendeurs, publication d'annonces ;
+- messagerie interne, commandes et suivi, paiement Mobile Money en ligne ;
+- boutiques, live shopping, suivi de prix ;
+- synchronisation du panier / des favoris entre appareils (stockage local uniquement) ;
+- mode sombre (non prévu en v1) et service worker / installation PWA.
+
+Autres limites assumées :
+
+- le catalogue est un **mock** de 10 annonces reprises du site existant (`src/lib/data/products.ts`), sans stock ni avis ;
+- les prix dégressifs s'appliquent à tous les produits ;
+- aucun paiement n'est traité sur le site : la commande se conclut avec le vendeur (WhatsApp, Mobile Money ou à la livraison).
 
 ## Structure
 
 ```
-index.html                    page unique : structure + chargement des fichiers
-manifest.webmanifest          installation sur l'écran d'accueil du téléphone (PWA)
-assets/                       images (produits, rayons, bannières), polices, icônes
-css/
-  base.css                    thème et composants d'origine
-  fonts.css                   police Plus Jakarta Sans
-  enhancements/               styles des fonctionnalités ajoutées, un fichier par thème (01 → 14)
-js/
-  legacy/                     modules d'origine, 01 → 23, chargés dans l'ordre (ils partagent leurs variables)
-  enhancements.js             GÉNÉRÉ par « npm run build » : ne pas modifier à la main
-src/enhancements/             sources des fonctionnalités ajoutées, un fichier par fonctionnalité (00 → 13)
-build.mjs                     assemble src/enhancements/ en js/enhancements.js
-tests/smoke.py                test de fumée (Playwright)
+src/
+  app/                 pages (App Router), layout, globals.css, not-found
+  components/
+    layout/            SiteHeader, SearchBar, SideNav, RightRail, MobileNav, SiteFooter
+    home/              HeroCarousel, RayonStrip, TrustStrip, DealsRow, HomeTabs
+    product/           ProductCard, ProductGrid, ProductPurchase, RayonProducts, FavoritesList
+    shop/              ShopProvider (panier/favoris/ville), CartDrawer, FavoriteButton, Toast
+    ui/                Button, Icon, Rating, SectionHeading, EmptyState
+  lib/
+    brand.ts           nom, numéro WhatsApp, lien wa.me
+    data/              produits, rayons, villes, contenus d'accueil (mock)
+    types.ts           types Category, Product
+    format.ts, cn.ts   formatage prix / note, concaténation de classes
+  fonts/               Plus Jakarta Sans (400 à 800, woff2)
+public/
+  assets/              images produits, rayons, hero, icônes (reprises du site existant)
+  manifest.webmanifest
+legacy/                ancien site statique (référence, non compilé)
 ```
 
-### Où modifier quoi
+## Données : du mock vers Supabase
 
-| Je veux changer… | Fichier |
-|---|---|
-| Le nom du site, le numéro WhatsApp, les produits et rayons de démonstration | `js/legacy/05-catalog-and-helpers.js` |
-| La liste des villes | `js/legacy/01-cities.js` |
-| Les règles et le centre d'aide | `src/enhancements/04-auth-security.js` et `11-account-settings.js` |
-| Tableau de bord vendeur, Mes annonces | `src/enhancements/05-…`, `06-…` |
-| Fiche produit | `src/enhancements/07-product-page.js` |
-| Filtres, catégories | `src/enhancements/09-…`, `10-…` |
-| Compte et paramètres | `src/enhancements/11-account-settings.js` |
-| Shopping en direct | `src/enhancements/12-shopping-live.js` |
+L'étape 1 s'appuie sur des types (`src/lib/types.ts`) et des données mock (`src/lib/data/`). Les pages serveur lisent ces données via les helpers de `src/lib/data/products.ts` (`getProduct`, `searchProducts`, `productsByCategory`, `categoryCounts`, `relatedProducts`, `priceForQty`…). Brancher Supabase reviendra à remplacer ces helpers par des requêtes (produits, rayons, villes), sans changer les composants.
 
-Après une modification dans `src/enhancements/` : `npm run build` (Node 18 ou plus), puis commiter aussi `js/enhancements.js`.
+## Déploiement
 
-## Déployer
+Le projet se déploie tel quel sur Vercel (ou tout hébergeur Node.js) :
 
-Rien à compiler : `js/enhancements.js` est déjà dans le dépôt.
+1. importer le dépôt, choisir la branche `nextjs` (puis `main` après fusion) ;
+2. définir `NEXT_PUBLIC_WHATSAPP` et `NEXT_PUBLIC_SITE_URL` ;
+3. build `npm run build`, démarrage `npm run start`.
 
-- **GitHub Pages** : Settings → Pages → Branch `main`, dossier `/ (root)`.
-- **Vercel** ou **Netlify** : importer le dépôt, aucun framework, aucune commande de build, dossier de sortie = racine.
+## Ancien site
 
-## Limites actuelles (à connaître)
-
-- **Pas de serveur** : comptes, annonces, commandes et messages sont enregistrés dans le navigateur (`localStorage`) de chaque appareil.
-  Deux personnes ne voient donc pas les mêmes données. Les mots de passe, le captcha et le blocage après 5 essais sont gérés côté navigateur : ce sont des garde-fous, pas une vraie sécurité.
-- **Shopping en direct** : la vidéo passe en WebRTC entre onglets du même navigateur (démo). Pour des lives publics, il faut un service de streaming (LiveKit, Agora, Cloudflare Stream…) et un serveur.
-- Les produits ajoutés pendant un direct (nom, prix, photo) ne sont pas des annonces du catalogue : le client écrit « Je le veux » au vendeur.
-
-## Feuille de route conseillée
-
-1. **Base de données et comptes** : Supabase (PostgreSQL, authentification, stockage des photos) pour partager les données entre utilisateurs.
-2. **Migration progressive vers Next.js + TypeScript** : pages produits et boutiques rendues côté serveur (indispensable pour apparaître sur Google), puis composants React, page par page, en gardant l'ancien site actif.
-3. **Paiement mobile** (Orange Money, Moov Money, Wave) via un agrégateur.
-4. **Live public** avec un service de streaming.
-
-## Tests
-
-```bash
-pip install playwright && playwright install chromium
-npm run dev &                         # serveur sur le port 3000
-BASE_URL=http://localhost:3000 python3 tests/smoke.py
-```
+`legacy/` contient l'application statique d'origine (html, css, js, tests, README). Elle n'est ni compilée par Next.js ni lintée ; elle sert de référence pour les contenus, les images et les parcours.
