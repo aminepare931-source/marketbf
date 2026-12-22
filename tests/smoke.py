@@ -2,7 +2,7 @@
 import os
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("BASE_URL", "http://localhost:3000") + "/index.html"
+BASE = os.environ.get("BASE_URL", "http://localhost:3000") + "/"
 SELLER = "MBF.D.user={nom:'Vendeur Test',email:'v@test.bf',role:'Vendeur',ville:'Ouagadougou',id:1,boutique:'Faso Tech'};MBF.sv()"
 
 def go(page, view):
@@ -15,6 +15,7 @@ with sync_playwright() as p:
     for name, size in (("mobile", (390, 844)), ("ordinateur", (1440, 900))):
         page = browser.new_page(viewport={"width": size[0], "height": size[1]})
         page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "sw.js" not in m.text and "404" not in m.text else None)
         page.goto(BASE)
         page.wait_for_timeout(1000)
         if page.locator(".bv").count():

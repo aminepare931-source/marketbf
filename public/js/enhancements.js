@@ -1,5 +1,5 @@
 /* FICHIER GÉNÉRÉ par build.mjs : ne le modifiez pas à la main.
-   Modifiez les fichiers de src/enhancements/ puis lancez « npm run build ». */
+   Modifiez les fichiers de src/enhancements/ puis lancez « npm run build:legacy ». */
 (()=>{
 /* ---- 00-core.js ---- */
 // Variables partagées (API de l'app, mobile, élément #app, nom de marque)
