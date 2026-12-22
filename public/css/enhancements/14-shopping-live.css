@@ -171,21 +171,15 @@ to{opacity:0}
 .xlapg{align-items:end}
 .xlapg .fl{margin-top:0!important}
 
-/* Sur PC, toutes les pages : menu et panier masquables */
-.lvpb{display:flex;gap:6px;margin-right:10px}
-.top .lvpbtn{background:#ffffff14!important;transition:background .2s,color .2s}
-.top .lvpbtn:hover{background:#ffffff2b!important}
-.top .lvpbtn.xon{background:var(--pri)!important}
+/* Sur PC, toutes les pages : un bouton du menu masque le menu et le panier */
+.lvps{margin-bottom:6px;color:var(--mut)!important;border:1px dashed var(--line)!important}
+.lvps:hover{color:var(--pri)!important;border-color:var(--pri)!important}
 .shell.lvhl #side,.shell.lvhr #rp{display:none!important}
 .shell.lvhl{grid-template-columns:minmax(0,1fr) 345px!important}
-.shell.lvhr{grid-template-columns:230px minmax(0,1fr)!important}
 .shell.lvhl.lvhr,.shell.lvhl:not(.lvr){grid-template-columns:minmax(0,1fr)!important}
-.shell.lvhl main,.shell.lvhr main{max-width:none!important}
-.shell.lvhl .xlpg,.shell.lvhr .xlpg{max-width:none}
-.shell.lvhl main{padding-left:64px!important}
-.shell.lvhr main{padding-right:64px!important}
+.shell.lvhl main{max-width:none!important;padding-left:64px!important;padding-right:64px!important}
+.shell.lvhl .xlpg{max-width:none}
 .lvpt{position:fixed;top:50%;z-index:40;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;background:var(--pri);color:#fff;font-size:.72rem;font-weight:700;box-shadow:0 4px 16px #0003;transform:translateY(-50%);transition:padding .2s}
 .lvpt:hover{padding-left:12px;padding-right:12px}
 .lvptl{left:0;border-radius:0 12px 12px 0}
-.lvptr{right:0;border-radius:12px 0 0 12px}
-@media(max-width:860px){.lvpb,.lvpt{display:none!important}}
+@media(max-width:860px){.lvps,.lvpt{display:none!important}}
