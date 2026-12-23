@@ -10,6 +10,9 @@ const BOOT_CSS =
   "html.mbf-boot body::before{content:'';position:fixed;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;" +
   "border:4px solid rgba(255,106,0,.2);border-top-color:#ff6a00;border-radius:50%;animation:mbfspin .8s linear infinite;z-index:9999}" +
   "@keyframes mbfspin{to{transform:rotate(360deg)}}";
+// Cloudflare Turnstile : clé de site publique, lue au moment du build (Vercel > Settings > Environment Variables).
+// Vide = le site garde l'ancien petit calcul anti-robot.
+const TS_JS = `window.__TS_KEY=${JSON.stringify(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "")};`;
 const BOOT_JS =
   "document.documentElement.classList.add('mbf-boot');" +
   "setTimeout(function(){document.documentElement.classList.remove('mbf-boot')},8000);";
@@ -41,7 +44,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             n'ont pas fini de construire la page, pour éviter l'affichage « qui saute » au démarrage.
             La classe mbf-boot est retirée à la fin de legacy/shell.html (sécurité : au plus tard après 8 s). */}
         <style dangerouslySetInnerHTML={{ __html: BOOT_CSS }} />
-        <script dangerouslySetInnerHTML={{ __html: BOOT_JS }} />
+        <script dangerouslySetInnerHTML={{ __html: BOOT_JS + TS_JS }} />
         <link rel="stylesheet" href={`/css/fonts.css?v=${ASSET_VERSION}`} />
         <link rel="stylesheet" href={`/css/base.css?v=${ASSET_VERSION}`} />
       </head>
