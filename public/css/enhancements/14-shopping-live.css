@@ -230,4 +230,7 @@ header.top [data-go=notifs] .nbb{position:absolute;top:2px;right:0;min-width:17p
 @media(max-width:860px){
 html[data-mv]:not([data-mv=home]) header.top{display:none!important}
 html[data-mv]:not([data-mv=home]) .cvw{height:calc(100dvh - 16px)}
+/* Catégories : le cadre descend jusqu'au menu du bas (place libérée par la barre orange) */
+html[data-mv]:not([data-mv=home]) main:has(>.amc){padding-top:10px!important;padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
+html[data-mv]:not([data-mv=home]) .amc{height:calc(100dvh - 132px - env(safe-area-inset-bottom))}
 }
