@@ -553,4 +553,11 @@ const cvProd=()=>{if(S.view!="chat")return;const c=document.querySelector(".cvw>
 const r15=render;render=function(){r15();vHash();nbBadge();cvProd()};
 const H0=window.__mbfHash||"";if(!vRoute(H0)){nbBadge();cvProd()}
 setInterval(nbBadge,2000);
+
+/* ---- 16-mobile-header.js ---- */
+// Mobile : la barre orange du haut (logo + cloche) reste seulement sur l'accueil.
+// On note la page en cours sur <html data-mv="…"> ; le CSS cache l'en-tête ailleurs (écrans ≤ 860 px).
+const mvTag=()=>{try{document.documentElement.dataset.mv=S.view||"home"}catch(e){}};
+const r16=render;render=function(){r16();mvTag()};
+mvTag();
 })();

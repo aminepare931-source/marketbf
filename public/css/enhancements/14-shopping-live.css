@@ -225,3 +225,9 @@ header.top [data-go=notifs] .nbb{position:absolute;top:2px;right:0;min-width:17p
 .cvw>.cvp.cvp-min .cr>div>b{font-size:.8rem!important;flex:none}
 .cvw>.cvp.cvp-min .cvpt{width:26px;height:26px}
 .cvw>.cvp.cvp-min .cvpt svg{transform:rotate(90deg)}
+
+/* Mobile : la barre orange du haut seulement sur l'accueil */
+@media(max-width:860px){
+html[data-mv]:not([data-mv=home]) header.top{display:none!important}
+html[data-mv]:not([data-mv=home]) .cvw{height:calc(100dvh - 16px)}
+}
