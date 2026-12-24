@@ -24,13 +24,8 @@ const pill=s=>'<span class="xap" style="--c:'+(ESTC[s]||"var(--mut)")+'">'+s+'</
 const kpi=(l,v,s)=>'<div class="xak"><small>'+l+'</small><b>'+v+'</b>'+(s?'<small>'+s+'</small>':"")+'</div>';
 const tabs=(cur,list)=>'<div class="tb xat">'+list.map(([k,l])=>'<button data-xa="tab" data-v="'+k+'" class="'+(cur==k?"on":"")+'">'+l+'</button>').join("")+'</div>';
 
-/* ---------- Arrivée par un lien de parrainage ---------- */
-const RK="mbf_ref";
-try{const q=new URLSearchParams(location.search),c=(q.get("ref")||"").toUpperCase(),pid=q.get("p");
- if(c||pid){if(c){const a=XA(),own=myCode()==c;if(!own){localStorage.setItem(RK,JSON.stringify({c,ts:Date.now()}));a.clicks[c]=(a.clicks[c]||0)+1;sv()}}
-  history.replaceState(null,"",location.pathname+location.hash);if(pid&&prod(pid)&&!(window.__mbfHash||"").startsWith("#v-"))setTimeout(()=>showP(+pid||pid),60)}}catch(e){}
-const curRef=()=>{try{const r=JSON.parse(localStorage.getItem(RK));if(r&&Date.now()-r.ts<30*864e5&&r.c!=myCode())return r.c}catch(e){}return""};
-
+/* L’affiliation (liens, attribution, commissions) est gérée par 20-centre-affiliation.js */
+const curRef=()=>"";
 /* ---------- Prix de gros et produits importés ---------- */
 const gros=p=>Math.round(p.p*(1-cfg(p.v).dsd/100)/100)*100;
 const dsSrc=a=>a&&a.ds?prod(a.ds.src):null;
@@ -50,29 +45,7 @@ document.addEventListener("click",e=>{const t=e.target.closest('[data-k="ord"]')
     MBF.note("Dropshipping : commande transmise à "+sup);fw++})});
   if(rc)MBF.note("Commande passée via un lien partenaire");sv();if(fw)setTimeout(()=>toast("Commande transmise au fournisseur pour livraison"),400)},0)},true);
 
-/* ---------- Page Affiliation ---------- */
 let ATAB="apercu",AQ="";
-V.affiliation=()=>need(()=>{const a=XA(),c=myCode();
- const head='<h1 class="x22h">Affiliation</h1><p class="x22s">Partagez les produits du marché et gagnez une commission sur chaque vente.</p>';
- const how='<div class="xa3">'+[["share","Partagez","Votre lien d’un produit ou du site sur WhatsApp, Facebook, TikTok…"],["cart","Ils commandent","Pendant 30 jours après leur clic, leurs commandes vous sont attribuées."],["wallet","Vous gagnez","La commission est validée quand la commande est terminée, puis payée par Orange Money ou Moov Money."]].map(([i,t,s],n)=>'<div><span>'+ico(i,22)+'</span><b>'+(n+1)+'. '+t+'</b><small>'+s+'</small></div>').join("")+'</div>';
- if(!c)return head+'<div class="x22c xahero"><b style="font-size:1.15rem">Devenez partenaire '+esc(BR)+'</b><p class="x22e">Gratuit, sans stock, sans boutique. Jusqu’à 30 % de commission selon les boutiques.</p>'+how
-  +'<label class="x22tg"><input type="checkbox" id="xacg"><span><small>J’accepte les règles : pas de faux avis, pas de spam, pas de commande sur mon propre lien.</small></span></label><button class="btn" data-xa="join">'+ico("users",18)+' Devenir affilié</button></div>'+sellerAff();
- const mine=a.earn.filter(e=>e.code==c),sum=s=>mine.filter(e=>est(e)==s).reduce((z,e)=>z+e.com,0);
- const val=sum("Validée"),wdP=a.wd.filter(w=>w.code==c&&w.s!="Refusée").reduce((z,w)=>z+w.amt,0),paid=sum("Payée"),dispo=Math.max(0,val+paid-wdP),clk=a.clicks[c]||0,nv=mine.filter(e=>est(e)!="Annulée").length;
- let body="";
- if(ATAB=="apercu")body='<div class="x22c"><small>Votre code</small><div class="xacode"><b>'+esc(c)+'</b><input class="fi" readonly value="'+esc(refLink(c))+'" aria-label="Votre lien"><button class="btn o" data-xa="copy" data-v="">'+ico("copy",16)+' Copier</button><button class="btn" data-xa="share" data-v="">'+ico("share",16)+' Partager</button></div></div>'
-  +'<div class="xakp">'+kpi("Clics",clk)+kpi("Ventes",nv,clk?Math.round(nv/clk*100)+" % de conversion":"")+kpi("En attente",fmt(sum("En attente")))+kpi("Disponible",fmt(dispo),"à retirer")+'</div>'
-  +'<div class="x22c"><b>'+ico("wallet",18)+' Retirer mes gains</b>'+(dispo>=5000?'<div class="x22g2"><label>Montant<input class="fi" id="xawa" inputmode="numeric" value="'+dispo+'"></label><label>Opérateur<select class="fi" id="xawo"><option>Orange Money</option><option>Moov Money</option></select></label></div><label>Numéro<input class="fi" id="xawt" inputmode="tel" placeholder="70 00 00 00" value="'+esc(D.user.tel||"")+'"></label><button class="btn" data-xa="wd">Demander le retrait</button>':'<p class="x22e">Retrait possible dès 5 000 F de commissions validées. Encore '+fmt(5000-dispo)+'.</p>')
-  +(a.wd.filter(w=>w.code==c).length?'<div class="xal">'+a.wd.filter(w=>w.code==c).map(w=>'<div class="x22row"><span>'+w.d+' · '+esc(w.op)+'</span><span><b>'+fmt(w.amt)+'</b> '+pill(w.s)+'</span></div>').join("")+'</div>':"")+'</div>'+'<div class="x22c">'+how+'</div>';
- else if(ATAB=="produits"){const l=P.filter(p=>!p.ds&&cfg(p.v).aff>0&&(!AQ||(p.n+" "+p.v).toLowerCase().includes(AQ))).sort((x,y)=>com(y)-com(x)).slice(0,40);
-  body='<div class="search xas">'+ico("search",18)+'<input id="xaq" placeholder="Chercher un produit à partager" value="'+esc(AQ)+'"></div><div class="xag">'+(l.map(p=>'<div class="xapr"><img src="'+pimg(p)+'" alt="" loading="lazy" data-p="'+p.id+'"><div><b data-p="'+p.id+'">'+esc(p.n)+'</b><small>'+esc(p.v)+' · '+fmt(p.p)+'</small><span class="xagain">Vous gagnez '+fmt(com(p))+' <small>('+cfg(p.v).aff+' %)</small></span></div><div class="xabt"><button class="btn o" data-xa="copy" data-v="'+p.id+'" aria-label="Copier le lien">'+ico("copy",16)+'</button><button class="btn" data-xa="share" data-v="'+p.id+'">'+ico("share",16)+' Partager</button></div></div>').join("")||'<p class="x22e">Aucun produit trouvé.</p>')+'</div>'}
- else body='<div class="x22c">'+(mine.length?'<div class="xal">'+mine.map(e=>'<div class="x22row"><span><b>'+esc(e.v)+'</b><br><small>N° '+esc(e.no)+' · '+e.d+' · commande '+fmt(e.t)+'</small></span><span><b>+'+fmt(e.com)+'</b> '+pill(est(e))+'</span></div>').join("")+'</div>':'<p class="x22e">Pas encore de vente. Partagez un produit pour commencer.</p>')+'</div>';
- return head+tabs(ATAB,[["apercu","Aperçu"],["produits","Produits à partager"],["ventes","Mes ventes"]])+body+sellerAff()+'<small class="xanote">Version de démonstration : clics et commandes sont comptés sur cet appareil.</small>'});
-const sellerAff=()=>{if(!isSel())return"";const sh=myShop(),c=cfg(sh),l=XA().earn.filter(e=>e.v==sh),due=l.filter(e=>est(e)=="Validée");
- return '<div class="x22c"><b>'+ico("store",18)+' Ma boutique : programme d’affiliation</b><p class="x22e">Les affiliés font la promotion de vos produits. Vous ne payez que les ventes terminées.</p>'
- +'<div class="xacode"><label style="flex:1">Commission offerte<select class="fi" id="xart">'+[0,3,5,8,10,15,20,25,30].map(n=>'<option value="'+n+'" '+(n==c.aff?"selected":"")+'>'+(n?n+" %":"Désactivée")+'</option>').join("")+'</select></label><button class="btn o" data-xa="rate">Enregistrer</button></div>'
- +(l.length?'<div class="xal">'+l.map(e=>{const s=est(e);return '<div class="x22row"><span>N° '+esc(e.no)+' · affilié '+esc(e.code)+'<br><small>'+e.d+' · commande '+fmt(e.t)+'</small></span><span><b>'+fmt(e.com)+'</b> '+pill(s)+(s=="Validée"?' <button class="btn o" data-xa="pay" data-v="'+esc(e.no)+'">Marquer payée</button>':"")+'</span></div>'}).join("")+'</div><small>'+due.length+' commission(s) à payer · '+fmt(due.reduce((z,e)=>z+e.com,0))+'</small>':'<small class="x22e">Aucune vente apportée par un affilié pour le moment.</small>')+'</div>'};
-
 /* ---------- Page Dropshipping ---------- */
 let DTAB="catalogue",DQ="",DR="",IMP=null;
 V.dropship=()=>need(()=>{const head='<h1 class="x22h">Dropshipping</h1><p class="x22s">Vendez les produits d’autres boutiques sans stock : le fournisseur livre votre client, vous gardez la marge.</p>';
@@ -140,9 +113,7 @@ const side=()=>{const sd=document.getElementById("side");if(!sd)return;const af=
 const deco=()=>{side();if(S.view!="produit")return;const p=prod(S.rid),pp=app.querySelector(":scope>.pp");if(!p||!pp||app.querySelector(".xapb"))return;
  const after=app.querySelector(":scope>.x22p")||pp;let h="";
  if(p.ds&&dsSrc(p))h+='<div class="xads">'+ico("truck",18)+'<span>Expédié par un partenaire de '+esc(p.v)+' · livraison habituelle sous 2 à 5 jours</span></div>';
- const r=p.ds?cfg(p.v).aff:cfg(p.v).aff;if(r>0){const c=myCode();h+='<div class="x22 xapb"><div class="x22row"><span>'+ico("users",18)+' <b>'+(c?"Partagez et gagnez "+fmt(com(p)):"Gagnez "+fmt(com(p))+" en recommandant ce produit")+'</b><br><small class="x22e">'+r+' % de commission sur chaque vente passée par votre lien.</small></span>'
-  +(c?'<span class="xabt"><button class="btn o" data-xa="copy" data-v="'+p.id+'">'+ico("copy",16)+' Lien</button><button class="btn" data-xa="share" data-v="'+p.id+'">'+ico("share",16)+' Partager</button></span>':'<button class="btn o" data-go="affiliation">Devenir affilié</button>')+'</div></div>'}
- else h+='<span class="xapb" hidden></span>';
+ h+='<span class="xapb" hidden></span>';
  after.insertAdjacentHTML("afterend",h)};
 let dq=0;const dsch=()=>{if(dq)return;dq=requestAnimationFrame(()=>requestAnimationFrame(()=>{dq=0;try{deco()}catch(e){console.error(e)}}))};
 const r19=render;render=function(){r19();dsch()};new MutationObserver(dsch).observe(app,{childList:true});
