@@ -478,7 +478,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-xl]");if(!
  else if(k=="watch")lvWatch(+b.dataset.id);
  else if(k=="rem"){const id=+b.dataset.id,i=D.lvRem.indexOf(id);i<0?D.lvRem.push(id):D.lvRem.splice(i,1);MBF.sv();lvRefreshList()}
  else if(k=="delsch"){D.lives=D.lives.filter(l=>l.id!=+b.dataset.id);MBF.sv();lvRefreshList()}
- else if(k=="stop"){if(b.dataset.c){lvStop()}else{b.dataset.c=1;b.textContent="Terminer ?";setTimeout(()=>{b.dataset.c="";b.textContent="✕"},3000)}}
+ else if(k=="stop"){if(b.dataset.cf){lvStop()}else{b.dataset.cf=1;b.textContent="Terminer ?";setTimeout(()=>{b.dataset.cf="";b.textContent="✕"},3000)}}
  else if(k=="pin"){LV.host.pin=+b.dataset.pid;document.querySelectorAll("#xltray [data-xl=pin]").forEach(x=>x.classList.toggle("xon",x==b));lvPin();lvSend({t:"pin",id:LV.host.id,pid:LV.host.pin});lvBeat()}
  else if(k=="want"){const it=lvItems().find(x=>x.id==b.dataset.pid);if(!it)return;lvSend({t:"want",id:LV.cur.id,name:lvMe(),item:it.n+" ("+fmt(it.p)+")"});lvFeed("","Votre demande est envoyée au vendeur : "+it.n,1);b.textContent="Demande envoyée ✓";setTimeout(()=>b.textContent="Je le veux",2500)}
  else if(k=="addp")lvAddOpen()
@@ -1113,5 +1113,450 @@ const deco=()=>{if(S.view!="produit")return;const p=prod(S.rid),pp=app.querySele
  +(c?'<span class="xabt"><button class="btn o" data-af="vadd" data-v="'+p.id+'">'+ico("plus",16)+' Vitrine</button><button class="btn" data-af="open" data-k="p" data-v="'+p.id+'">'+ico("share",16)+' Obtenir le lien</button></span>':'<button class="btn o" data-go="affiliation">Devenir partenaire</button>')+'</div></div>')};
 let dq=0;const dsch=()=>{if(dq)return;dq=requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{dq=0;try{deco()}catch(e){console.error(e)}})))};
 const r20=render;render=function(){r20();dsch()};new MutationObserver(dsch).observe(app,{childList:true});
+}
+
+/* ---- 21-dropshipping-pro.js ---- */
+// Dropshipping (refonte décembre 2026) sur le modèle d'AliExpress Dropshipping Center, CJ Dropshipping et DSers :
+// tableau de bord (ventes, coûts, bénéfice, alertes), recherche de produits fournisseurs avec filtres et tris, fiche détaillée,
+// liste d'import (on prépare avant de publier), règles de prix automatiques avec arrondi, produits publiés avec synchronisation
+// du prix et du stock fournisseur, suivi des commandes transmises (numéro de suivi), annuaire des fournisseurs, espace fournisseur.
+// La transmission automatique des commandes au fournisseur reste dans 19-affiliation-dropshipping.js.
+{
+const DX=()=>{const d=D.dsx=D.dsx||{};d.list=d.list||[];d.fav=d.fav||[];d.rule=d.rule||{m:"x",v:1.3,r:"900",au:1,hide:1};d.cost=d.cost||{};return d},sv=()=>MBF.sv();
+const ico=(n,s)=>typeof I=="function"?I(n,s||18):"";
+const isSel=()=>!!(D.user&&D.user.role&&D.user.role!="Acheteur"),myShop=()=>D.user?(D.user.boutique||D.user.nom):"";
+const scf=n=>{const c=((D.xad||{}).shops||{})[n]||{};return{ds:c.ds!==false,dsd:c.dsd==null?15:+c.dsd}};
+const setScf=(n,o)=>{D.xad=D.xad||{};D.xad.shops=D.xad.shops||{};D.xad.shops[n]=Object.assign(D.xad.shops[n]||{},o);sv()};
+const gros=p=>Math.round(p.p*(1-scf(p.v).dsd/100)/100)*100;
+const pimg=p=>p.img&&!/^assets\//.test(p.img)?p.img:A("assets/produits/"+p.i+".webp");
+const src=a=>a&&a.ds?prod(a.ds.src):null;
+const mine=()=>D.ads.filter(a=>a.ds&&a.v==myShop());
+const sold=p=>D.orders.filter(o=>o.v==p.v&&o.s!="Annulée").reduce((z,o)=>z+(o.l||[]).filter(x=>x.n==p.n||String(x.n).startsWith(p.n+" (")).reduce((y,x)=>y+x.q,0),0);
+const opt=(l,cur)=>l.map(([v,t])=>'<option value="'+esc(v)+'"'+(String(v)==String(cur)?" selected":"")+'>'+esc(t)+'</option>').join("");
+const kpi=(l,v,s,c)=>'<div class="xak"'+(c?' style="--c:'+c+'"':'')+'><small>'+l+'</small><b>'+v+'</b>'+(s?'<small>'+s+'</small>':"")+'</div>';
+const tabs=(cur,list)=>'<div class="yqt" role="tablist">'+list.map(([v,l,i])=>'<button data-dz="tab" data-v="'+v+'" class="'+(cur==v?"on":"")+'">'+(i?ico(i,16)+" ":"")+l+'</button>').join("")+'</div>';
+const pill=(s,c)=>'<span class="xap" style="--c:'+c+'">'+s+'</span>';
+const deliv=p=>{const c=(D.user&&D.user.ville)||D.ville||"";return p.c==c?"24 à 48 h":"2 à 5 jours"};
+const verified=v=>{const l=P.filter(p=>p.v==v&&!p.ds);return l.length&&l.reduce((a,p)=>a+(p.s||0),0)/l.length>=4.7};
+/* règle de prix */
+const round=(n,r)=>r=="100"?Math.round(n/100)*100:r=="900"?Math.max(900,Math.ceil((n+100)/1000)*1000-100):r=="500"?Math.ceil(n/500)*500:Math.round(n);
+const priceOf=g=>{const r=DX().rule,n=r.m=="x"?g*(+r.v||1):r.m=="p"?g*(1+(+r.v||0)/100):g+(+r.v||0);return round(n,r.r)};
+const ruleTxt=()=>{const r=DX().rule;return (r.m=="x"?"Prix de gros × "+r.v:r.m=="p"?"Prix de gros + "+r.v+" %":"Prix de gros + "+fmt(+r.v||0))+(r.r=="900"?", terminé par 900":r.r=="500"?", arrondi à 500":r.r=="100"?", arrondi à 100":"")};
+/* synchronisation : prix fournisseur, stock, retrait */
+const stOf=a=>{const s=src(a);if(!s)return{k:"gone",t:"Retiré par le fournisseur",c:"#b91c1c"};const c0=a.ds.cost0||gros(s);if(s.stock===0)return{k:"oos",t:"Rupture fournisseur",c:"#b45309"};if(gros(s)!=c0)return{k:"chg",t:"Prix fournisseur "+(gros(s)>c0?"en hausse":"en baisse"),c:"#7c3aed"};return{k:"ok",t:"Actif",c:"#15803d"}};
+const sync=a=>{const s=src(a),r=DX().rule;if(!s)return;const g=gros(s);if(r.au&&a.ds.cost0&&g!=a.ds.cost0)a.p=Math.max(a.p+(g-a.ds.cost0),g+100);a.ds.cost0=g;const lp=prod(a.id);if(lp&&lp!==a)lp.p=a.p};
+setTimeout(()=>{try{let ch=0;D.ads.filter(a=>a.ds&&!a.ds.cost0).forEach(a=>{const s=src(a);if(s){a.ds.cost0=gros(s);ch=1}});if(ch)sv()}catch(e){}},0);
+/* état de la page */
+let T="tdb",Q="",FR="",FMIN="",FMAX="",FV="",FS="pert",CH="",SEL=new Set(),PG=24,OT="all";
+const cand=()=>{const sh=myShop(),q=Q.toLowerCase();let l=P.filter(p=>!p.ds&&p.v!=sh&&scf(p.v).ds&&(!FR||p.r==FR)&&(!FV||p.v==FV)&&(!q||(p.n+" "+p.v+" "+p.c).toLowerCase().includes(q)));
+ const g=p=>gros(p);if(FMIN)l=l.filter(p=>g(p)>=+FMIN);if(FMAX)l=l.filter(p=>g(p)<=+FMAX);
+ if(CH=="tend")l=l.filter(p=>sold(p)>0||(p.s||0)>=4.8);else if(CH=="vite")l=l.filter(p=>deliv(p)=="24 à 48 h");else if(CH=="verif")l=l.filter(p=>verified(p.v));else if(CH=="marge")l=l.filter(p=>p.p-g(p)>=10000);
+ const s={pert:(a,b)=>(b.s||0)-(a.s||0),vente:(a,b)=>sold(b)-sold(a),marge:(a,b)=>(b.p-g(b))-(a.p-g(a)),asc:(a,b)=>g(a)-g(b),desc:(a,b)=>g(b)-g(a)}[FS];return l.sort(s)};
+const inList=id=>DX().list.some(x=>x.src==id),imported=id=>mine().some(a=>a.ds.src==id);
+const card=p=>{const g=gros(p),on=imported(p.id),li=inList(p.id),ck=SEL.has(p.id);return '<div class="yqc"><div class="yqi"><img src="'+pimg(p)+'" alt="" loading="lazy" data-dz="det" data-v="'+p.id+'"><span class="yqb">Marge '+fmt(priceOf(g)-g)+'</span>'+(verified(p.v)?'<span class="yqb2">'+ico("check",12)+'Vérifié</span>':'')+(on||li?'':'<label class="yzck"><input type="checkbox" data-dz="ck" data-v="'+p.id+'"'+(ck?" checked":"")+'></label>')+'</div><div class="yqbody"><b data-dz="det" data-v="'+p.id+'">'+esc(p.n)+'</b><small>'+esc(p.v)+' · '+esc(p.c)+' · ★ '+(p.s||"–")+'</small><span class="yqpr">'+fmt(g)+' <small>prix fournisseur</small></span><small>Revente conseillée '+fmt(priceOf(g))+' · '+sold(p)+' vendu(s)</small><small>'+ico("truck",12)+' Livraison '+deliv(p)+(p.stock!=null?' · stock '+p.stock:'')+'</small></div><div class="yqa">'+(on?'<span class="btn o" style="pointer-events:none">'+ico("check",14)+' Publié</span>':li?'<button class="btn o" data-dz="tab" data-v="liste">Dans la liste</button>':'<button class="btn" data-dz="add" data-v="'+p.id+'">+ Liste d’import</button>')+'<button class="btn o" data-dz="det" data-v="'+p.id+'" aria-label="Détails">'+ico("eye",16)+'</button></div></div>'};
+/* graphique bénéfice 14 jours */
+const pdt=s=>{if(!s)return null;let m=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],m[2]-1,+m[1]);return null};
+const chart=ords=>{const td=new Date();td.setHours(0,0,0,0);const B=[];for(let i=13;i>=0;i--){const d=new Date(td.getTime()-i*864e5);B.push({d,v:ords.filter(o=>{const x=pdt(o.d)||(o.ts?new Date(o.ts):null);return x&&x.toDateString()==d.toDateString()}).reduce((a,o)=>a+(o.ds.marg||0),0)})}
+ const mx=Math.max(1,...B.map(b=>b.v));if(B.every(b=>!b.v))return '<div class="xdn">Pas encore de vente sur les 14 derniers jours</div>';
+ return '<div class="yqch"><svg viewBox="0 0 140 60" preserveAspectRatio="none">'+B.map((b,i)=>'<rect x="'+(i*10+2)+'" y="'+(58-b.v/mx*54)+'" width="6" height="'+Math.max(b.v?1:0,b.v/mx*54)+'" rx="1"><title>'+b.d.toLocaleDateString("fr-FR")+' : '+fmt(b.v)+'</title></rect>').join("")+'</svg><span class="yqax">'+fmt(mx)+'</span></div><div class="yqlb">'+B.map((b,i)=>'<span style="flex:1">'+(i%2?"":b.d.getDate())+'</span>').join("")+'</div>'};
+const page=()=>{const sh=myShop(),m=mine(),L=DX().list,ords=D.orders.filter(o=>o.ds&&o.ds.rev==sh);let b="";
+ if(T=="tdb"){const ok=ords.filter(o=>o.s!="Annulée"),ca=ok.reduce((a,o)=>a+(o.t||0)+(o.ds.marg||0),0),cost=ok.reduce((a,o)=>a+(o.t||0),0),ben=ok.reduce((a,o)=>a+(o.ds.marg||0),0),al=m.map(a=>({a,s:stOf(a)})).filter(x=>x.s.k!="ok"),todo=ords.filter(o=>["Envoyée","Confirmée"].includes(o.s)).length;
+  const top=m.map(a=>({a,n:sold(a)})).sort((x,y)=>y.n-x.n).slice(0,5);
+  b='<div class="yqk6">'+kpi("Ventes",fmt(ca),ok.length+" commande(s)")+kpi("Coût fournisseurs",fmt(cost))+kpi("Bénéfice",'<span style="color:#15803d">'+fmt(ben)+'</span>',ca?Math.round(ben/ca*100)+" % de marge":"")+kpi("En cours de livraison",todo)+kpi("Produits publiés",m.length,L.length+" dans la liste d’import")+kpi("Alertes",al.length,al.length?'<a data-dz="tab" data-v="mes">Voir</a>':"tout est à jour")+'</div>'
+  +'<div class="yq2"><div class="x22c"><b>Bénéfice des 14 derniers jours</b>'+chart(ords)+'</div><div class="x22c"><b>Comment ça marche</b><ol class="yzol"><li><b>Trouvez</b> des produits chez les fournisseurs du site.</li><li><b>Préparez</b>-les dans la liste d’import : titre et prix (règle automatique).</li><li><b>Publiez</b> : ils apparaissent dans votre boutique.</li><li><b>Vendez</b> : la commande part automatiquement chez le fournisseur, qui livre votre client.</li><li><b>Encaissez</b> la différence entre votre prix et le prix fournisseur.</li></ol><button class="btn" data-dz="tab" data-v="find">Trouver des produits</button></div></div>'
+  +(al.length?'<div class="x22c"><b>'+ico("bell",16)+' Alertes de synchronisation</b>'+al.slice(0,6).map(x=>'<div class="x22row"><span><b>'+esc(x.a.n)+'</b><br><small>'+x.s.t+'</small></span>'+(x.s.k=="chg"?'<button class="btn o" data-dz="sync" data-v="'+x.a.id+'">Synchroniser</button>':x.s.k=="gone"?'<button class="btn o" data-dz="rm" data-v="'+x.a.id+'">Retirer</button>':pill(x.s.t,x.s.c))+'</div>').join("")+'</div>':"")
+  +'<div class="x22c"><b>Vos meilleurs produits</b>'+(top.length?top.map(t=>'<div class="x22row"><span>'+esc(t.a.n)+'</span><b>'+t.n+' vendu(s)</b></div>').join(""):'<p class="x22e">Publiez vos premiers produits pour voir vos ventes ici.</p>')+'</div>'}
+ else if(T=="find"){const l=cand(),sups=[...new Set(P.filter(p=>!p.ds&&p.v!=sh&&scf(p.v).ds).map(p=>p.v))];
+  b='<div class="yqfl"><div class="search">'+ico("search",18)+'<input id="dzq" placeholder="Produit, fournisseur, ville…" value="'+esc(Q)+'"></div><select class="fi" id="dzr" aria-label="Rayon"><option value="">Tous les rayons</option>'+opt(R.filter(r=>P.some(p=>p.r==r.id&&!p.ds)).map(r=>[r.id,r.n]),FR)+'</select><select class="fi" id="dzv" aria-label="Fournisseur"><option value="">Tous les fournisseurs</option>'+opt(sups.map(s=>[s,s]),FV)+'</select><input class="fi yzn" id="dzmin" inputmode="numeric" placeholder="Prix min" value="'+esc(FMIN)+'"><input class="fi yzn" id="dzmax" inputmode="numeric" placeholder="Prix max" value="'+esc(FMAX)+'"><select class="fi" id="dzs" aria-label="Trier">'+opt([["pert","Mieux notés"],["vente","Meilleures ventes"],["marge","Meilleure marge"],["asc","Prix croissant"],["desc","Prix décroissant"]],FS)+'</select></div>'
+  +'<div class="yqchips">'+[["","Tout"],["tend","🔥 Tendances"],["marge","Grosse marge"],["vite","Livraison 48 h"],["verif","Fournisseurs vérifiés"]].map(([k,t])=>'<button data-dz="ch" data-v="'+k+'" class="'+(CH==k?"on":"")+'">'+t+'</button>').join("")+'</div>'
+  +(SEL.size?'<div class="yzbar"><b>'+SEL.size+' sélectionné(s)</b><button class="btn" data-dz="addsel">Ajouter à la liste d’import</button><button class="btn o" data-dz="clrsel">Annuler</button></div>':'')
+  +'<small class="x22e">'+l.length+' produit(s) · règle de prix : '+ruleTxt()+' <a data-dz="tab" data-v="regle" class="yzl">modifier</a></small>'
+  +(l.length?'<div class="yqgrid">'+l.slice(0,PG).map(card).join("")+'</div>'+(l.length>PG?'<div style="text-align:center;margin-top:12px"><button class="btn o" data-dz="more">Voir plus</button></div>':''):'<div class="x22c"><p class="x22e">Aucun produit ne correspond. Élargissez vos filtres.</p></div>')}
+ else if(T=="liste"){b=L.length?'<div class="yzbar"><b>'+L.length+' produit(s) à publier</b><button class="btn" data-dz="puball">Tout publier</button><button class="btn o" data-dz="rule2">Appliquer la règle de prix</button></div><div class="yzlist">'+L.map((x,i)=>{const s=prod(x.src);if(!s)return"";const g=gros(s),mg=x.p-g;return '<div class="x22c yzli"><img src="'+pimg(s)+'" alt=""><div class="yzlf"><label>Titre dans ma boutique<input class="fi" data-dz="ln" data-i="'+i+'" maxlength="80" value="'+esc(x.n)+'"></label><div class="yzlp"><label>Mon prix (F)<input class="fi" data-dz="lp" data-i="'+i+'" inputmode="numeric" value="'+x.p+'"></label><span><small>Prix fournisseur</small><b>'+fmt(g)+'</b></span><span><small>Bénéfice</small><b style="color:'+(mg>0?"#15803d":"#b91c1c")+'" id="dzm'+i+'">'+fmt(mg)+'</b></span></div><small class="x22e">Fournisseur : '+esc(s.v)+' ('+esc(s.c)+') · livraison '+deliv(s)+'</small></div><div class="yzla"><button class="btn" data-dz="pub" data-v="'+i+'">Publier</button><button class="btn o" data-dz="lrm" data-v="'+i+'">Retirer</button></div></div>'}).join("")+'</div>':'<div class="x22c"><b>Votre liste d’import est vide</b><p class="x22e">Ajoutez des produits depuis « Trouver des produits » : vous pourrez modifier leur titre et leur prix avant de les publier.</p><button class="btn" data-dz="tab" data-v="find">Trouver des produits</button></div>'}
+ else if(T=="mes"){b=m.length?'<div class="yzbar"><b>'+m.length+' produit(s) publiés</b><button class="btn o" data-dz="syncall">Tout synchroniser</button></div><div class="x22c yqtbl"><table><thead><tr><th>Produit</th><th>Fournisseur</th><th>Prix fournisseur</th><th>Mon prix</th><th>Bénéfice</th><th>Vendus</th><th>État</th><th></th></tr></thead><tbody>'+m.map(a=>{const s=src(a),g=s?gros(s):(a.ds.cost0||0),st=stOf(a);return '<tr><td><span class="yztp"><img src="'+A(a.img)+'" alt=""><b data-p="'+a.id+'">'+esc(a.n)+'</b></span></td><td>'+esc(a.ds.sup||"")+'</td><td>'+fmt(g)+'</td><td><b>'+fmt(a.p)+'</b></td><td style="color:'+(a.p-g>0?"#15803d":"#b91c1c")+'">'+fmt(a.p-g)+'</td><td>'+sold(a)+'</td><td>'+pill(st.t,st.c)+'</td><td class="yzact"><button class="btn o" data-dz="edit" data-v="'+a.id+'">Prix</button>'+(st.k=="chg"?'<button class="btn o" data-dz="sync" data-v="'+a.id+'">Synchroniser</button>':'')+'<button class="btn o" data-dz="rm" data-v="'+a.id+'" aria-label="Retirer">'+ico("trash",14)+'</button></td></tr>'}).join("")+'</tbody></table></div>':'<div class="x22c"><p class="x22e">Aucun produit publié pour le moment.</p><button class="btn" data-dz="tab" data-v="find">Trouver des produits</button></div>'}
+ else if(T=="cmd"){const F={all:()=>1,todo:o=>["Envoyée","Confirmée"].includes(o.s),ship:o=>o.s=="Expédiée",done:o=>["Livrée","Terminée"].includes(o.s),ko:o=>o.s=="Annulée"},l=ords.filter(F[OT]);
+  b='<div class="yqpp">'+[["all","Toutes",ords.length],["todo","Chez le fournisseur",ords.filter(F.todo).length],["ship","Expédiées",ords.filter(F.ship).length],["done","Livrées",ords.filter(F.done).length],["ko","Annulées",ords.filter(F.ko).length]].map(([k,t,n])=>'<button data-dz="ot" data-v="'+k+'" class="'+(OT==k?"on":"")+'">'+t+' ('+n+')</button>').join("")+'</div>'
+  +(l.length?l.map(o=>{const steps=["Envoyée","Confirmée","Expédiée","Terminée"],ix=o.s=="Livrée"?3:steps.indexOf(o.s);return '<div class="x22c yzord"><div class="x22row"><span><b>Commande '+esc(o.ds.ref||o.no)+'</b> · fournisseur <b>'+esc(o.v)+'</b><br><small>'+esc(o.d||"")+' · client '+esc(o.ds.cli)+' ('+esc(o.ds.ville||"")+') · '+(o.l||[]).map(x=>x.q+"× "+esc(x.n)).join(", ")+'</small></span><span>Coût '+fmt(o.t)+' · <b style="color:#15803d">bénéfice '+fmt(o.ds.marg||0)+'</b></span></div>'+(o.s=="Annulée"?pill("Annulée par le fournisseur","#b91c1c"):'<div class="yzstp">'+["Transmise","Acceptée","Expédiée","Livrée"].map((t,i)=>'<span class="'+(i<=ix?"on":"")+'"><i></i>'+t+'</span>').join("")+'</div>')+(o.track?'<small>Numéro de suivi : <b>'+esc(o.track)+'</b></small>':'')+'<div class="yqa" style="padding:6px 0 0"><button class="btn o" data-dz="msg" data-v="'+esc(o.v)+'">'+ico("msg",14)+' Écrire au fournisseur</button></div></div>'}).join(""):'<div class="x22c"><p class="x22e">Aucune commande ici. Quand un client achète un produit importé, la commande est transmise automatiquement au fournisseur et apparaît ici.</p></div>')}
+ else if(T=="four"){const sups=[...new Set(P.filter(p=>!p.ds&&p.v!=sh).map(p=>p.v))].map(v=>{const l=P.filter(p=>p.v==v&&!p.ds);return{v,n:l.length,c:l[0].c,s:(l.reduce((a,p)=>a+(p.s||0),0)/l.length).toFixed(1),open:scf(v).ds,d:scf(v).dsd,fav:DX().fav.includes(v)}}).sort((a,b)=>b.fav-a.fav||b.s-a.s);
+  b='<div class="yqgrid">'+sups.map(s=>'<div class="yqc yqsc"><div class="yqsi">'+esc(s.v.slice(0,2).toUpperCase())+'</div><div class="yqbody"><b>'+esc(s.v)+(verified(s.v)?' <span style="color:#15803d">'+ico("check",14)+'</span>':'')+'</b><small>'+esc(s.c)+' · ★ '+s.s+' · '+s.n+' produit(s)</small><small>'+(s.open?'Remise revendeur '+s.d+' %':'Fermé au dropshipping')+'</small></div><div class="yqa"><button class="btn" data-dz="supv" data-v="'+esc(s.v)+'"'+(s.open?'':' disabled')+'>Voir les produits</button><button class="btn o" data-dz="fav" data-v="'+esc(s.v)+'" aria-label="Favori">'+(s.fav?"★":"☆")+'</button><button class="btn o" data-dz="msg" data-v="'+esc(s.v)+'" aria-label="Écrire">'+ico("msg",14)+'</button></div></div>').join("")+'</div>'}
+ else if(T=="regle"){const r=DX().rule;b='<div class="x22c"><b>Règle de prix automatique</b><p class="x22e">Appliquée à chaque produit ajouté à la liste d’import, comme sur DSers ou CJ.</p><div class="yzlp"><label>Calcul<select class="fi" id="dzrm">'+opt([["x","Multiplier le prix de gros"],["p","Ajouter un pourcentage"],["f","Ajouter un montant fixe"]],r.m)+'</select></label><label>Valeur<input class="fi" id="dzrv" inputmode="decimal" value="'+esc(r.v)+'"></label><label>Arrondi<select class="fi" id="dzrr">'+opt([["","Aucun"],["100","À la centaine"],["500","À 500 F"],["900","Terminé par 900 (ex. 12 900)"]],r.r)+'</select></label></div><p class="x22e">Exemple : un produit à 10 000 F de gros sera vendu <b id="dzex">'+fmt(priceOf(10000))+'</b>.</p><label class="x22tg"><input type="checkbox" id="dzau"'+(r.au?" checked":"")+'><span><b>Suivre les changements de prix du fournisseur</b><small>Quand le fournisseur change son prix, le vôtre change du même montant à la synchronisation.</small></span></label><label class="x22tg"><input type="checkbox" id="dzhd"'+(r.hide?" checked":"")+'><span><b>Signaler les ruptures de stock fournisseur</b><small>Le produit est marqué « Rupture » dans votre boutique.</small></span></label><button class="btn" data-dz="saver">Enregistrer</button></div>'}
+ else{const c=scf(sh),rs=new Set(D.ads.filter(a=>a.ds&&(src(a)||{}).v==sh).map(a=>a.v)),recv=D.orders.filter(o=>o.ds&&o.v==sh),own=P.filter(p=>p.v==sh&&!p.ds);
+  b='<div class="yqk6">'+kpi("Revendeurs",rs.size)+kpi("Produits revendus",new Set(D.ads.filter(a=>a.ds&&(src(a)||{}).v==sh).map(a=>a.ds.src)).size)+kpi("Commandes à livrer",recv.filter(o=>!["Terminée","Livrée","Annulée"].includes(o.s)).length)+kpi("Ventes via revendeurs",fmt(recv.filter(o=>o.s!="Annulée").reduce((z,o)=>z+o.t,0)))+kpi("Mes produits",own.length)+kpi("Remise accordée",c.dsd+" %")+'</div>'
+  +'<div class="x22c"><b>'+ico("truck",18)+' Devenir fournisseur</b><label class="x22tg"><input type="checkbox" id="xdo2" '+(c.ds?"checked":"")+'><span><b>Ouvrir mes produits au dropshipping</b><small>D’autres vendeurs peuvent les revendre ; vous livrez leurs clients et êtes payé au prix de gros.</small></span></label><label>Remise de gros accordée aux revendeurs<select class="fi" id="xdd2">'+opt([5,10,15,20,25,30].map(n=>[n,n+" %"]),c.dsd)+'</select></label><button class="btn" data-dz="sup">Enregistrer</button></div>'
+  +(recv.length?'<div class="x22c"><b>Commandes de revendeurs à livrer</b><small class="x22e">Faites-les avancer dans « Commandes reçues » : le revendeur voit l’état et le numéro de suivi.</small>'+recv.map(o=>'<div class="x22row"><span>N° '+esc(o.no)+' · pour <b>'+esc(o.ds.rev)+'</b><br><small>Livrer '+esc(o.ds.cli)+' à '+esc(o.ds.ville||"")+' · '+(o.l||[]).map(x=>x.q+"× "+esc(x.n)).join(", ")+'</small></span><span><b>'+fmt(o.t)+'</b> <span class="pl">'+esc(o.s)+'</span></span></div>').join("")+'<button class="btn o" data-go="recues">Commandes reçues</button></div>':"")}
+ return '<div class="yqw"><div class="yqhd"><div><h1 class="x22h">Dropshipping</h1><p class="x22s">Vendez les produits des fournisseurs du site sans stock : ils livrent vos clients, vous gardez la marge.</p></div></div>'+tabs(T,[["tdb","Tableau de bord","dash"],["find","Trouver des produits","search"],["liste","Liste d’import ("+L.length+")","file"],["mes","Mes produits ("+m.length+")","package"],["cmd","Commandes","truck"],["four","Fournisseurs","store"],["regle","Règles de prix","cog"],["fourn","Espace fournisseur","users"]])+b+'</div>'};
+V.dropship=()=>need(()=>isSel()?page():'<h1 class="x22h">Dropshipping</h1><div class="x22c"><b>Réservé aux vendeurs</b><p class="x22e">Créez un compte vendeur (ou « Les deux ») pour revendre les produits des fournisseurs du site.</p><button class="btn" data-go="vendre">Commencer à vendre</button></div>');
+/* fiche détaillée */
+const DLG=document.createElement("dialog");DLG.className="x22d yzdlg";document.body.append(DLG);DLG.addEventListener("click",e=>{if(e.target==DLG)DLG.close()});
+const det=p=>{const g=gros(p),pr=priceOf(g),ot=P.filter(x=>x.v==p.v&&x.id!=p.id&&!x.ds).slice(0,4);
+ DLG.innerHTML='<div class="yzdh"><img src="'+pimg(p)+'" alt=""><div><h3>'+esc(p.n)+'</h3><small>'+esc((R.find(r=>r.id==p.r)||{}).n||"")+'</small><div class="yzdp"><span><small>Prix fournisseur</small><b>'+fmt(g)+'</b></span><span><small>Prix public</small><b>'+fmt(p.p)+'</b></span><span><small>Votre prix (règle)</small><b>'+fmt(pr)+'</b></span><span><small>Bénéfice estimé</small><b style="color:#15803d">'+fmt(pr-g)+'</b></span></div></div></div>'
+ +'<div class="yzdg"><div><b>Fournisseur</b><p>'+esc(p.v)+(verified(p.v)?' · vérifié':'')+'<br><small>'+esc(p.c)+' · note ★ '+(p.s||"–")+'</small></p></div><div><b>Livraison</b><p>'+deliv(p)+'<br><small>Expédié par le fournisseur à votre client</small></p></div><div><b>Stock</b><p>'+(p.stock!=null?p.stock+" disponible(s)":"Disponible")+'<br><small>'+sold(p)+' vendu(s) sur le site</small></p></div></div>'
+ +(ot.length?'<b>Autres produits de ce fournisseur</b><div class="yzot">'+ot.map(x=>'<button data-dz="det" data-v="'+x.id+'"><img src="'+pimg(x)+'" alt=""><small>'+esc(x.n)+'</small></button>').join("")+'</div>':"")
+ +'<div class="x22row"><button class="btn o" data-dz="dlgx">Fermer</button><button class="btn o" data-dz="msg" data-v="'+esc(p.v)+'">Contacter</button>'+(imported(p.id)?'<span class="btn o" style="pointer-events:none">Déjà publié</span>':inList(p.id)?'<button class="btn" data-dz="tab" data-v="liste">Voir la liste d’import</button>':'<button class="btn" data-dz="add" data-v="'+p.id+'">+ Liste d’import</button>')+'</div>';if(!DLG.open)DLG.showModal()};
+const ED=document.createElement("dialog");ED.className="x22d";document.body.append(ED);ED.addEventListener("click",e=>{if(e.target==ED)ED.close()});
+const addL=id=>{const p=prod(id);if(!p||inList(p.id)||imported(p.id))return 0;DX().list.unshift({src:p.id,n:p.n,p:priceOf(gros(p))});return 1};
+const publish=i=>{const L=DX().list,x=L[i],s=x&&prod(x.src);if(!s)return 0;const g=gros(s);if(x.p<g){toast("« "+x.n.slice(0,30)+" » : le prix doit couvrir le prix fournisseur ("+fmt(g)+")");return 0}
+ const id=Date.now()+i,ad={id,n:x.n||s.n,r:s.r,p:x.p,v:myShop(),c:s.c,s:s.s||5,i:"d"+id,img:pimg(s),stock:s.stock,ds:{src:s.id,sup:s.v,cost0:g}};D.ads.push(ad);ASSETS["assets/produits/"+ad.i+".webp"]=ad.img;P.unshift(ad);L.splice(i,1);return 1};
+const rr=()=>render_keep();
+const ex=()=>{const el=$q("dzex");if(!el)return;const o=DX().rule,b={m:o.m,v:o.v,r:o.r};o.m=val("dzrm");o.v=String(val("dzrv")).replace(",",".");o.r=val("dzrr");el.textContent=fmt(priceOf(10000));Object.assign(o,b)};
+const keepFocus=(id,fn)=>{const el=$q(id),pos=el?el.selectionStart:0;fn();rr();const n=$q(id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}};
+document.addEventListener("input",e=>{const t=e.target,id=t.id;if(S.view!="dropship")return;
+ if(id=="dzq")keepFocus(id,()=>{Q=t.value;PG=24});else if(id=="dzmin"||id=="dzmax"){const v=t.value.replace(/\D/g,"");keepFocus(id,()=>{if(id=="dzmin")FMIN=v;else FMAX=v})}
+ else if(t.dataset.dz=="ln"){DX().list[+t.dataset.i].n=t.value;sv()}
+ else if(t.dataset.dz=="lp"){const i=+t.dataset.i,x=DX().list[i],s=prod(x.src);x.p=parseInt(t.value.replace(/\D/g,""),10)||0;sv();const m=$q("dzm"+i);if(m&&s){const d=x.p-gros(s);m.textContent=fmt(d);m.style.color=d>0?"#15803d":"#b91c1c"}}
+ else if(["dzrm","dzrv","dzrr"].includes(id))ex();
+ else if(id=="dzep"){const m=$q("dzem"),p=parseInt(t.value.replace(/\D/g,""),10)||0,g=+t.dataset.g;if(m){m.textContent="Bénéfice : "+fmt(p-g);m.style.color=p>g?"#15803d":"#b91c1c"}}});
+document.addEventListener("change",e=>{const id=e.target.id;if(S.view!="dropship")return;if(id=="dzr"){FR=e.target.value;PG=24;rr()}else if(id=="dzv"){FV=e.target.value;PG=24;rr()}else if(id=="dzs"){FS=e.target.value;rr()}else if(id=="dzrm"||id=="dzrr")ex()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-dz]");if(!b)return;const k=b.dataset.dz,v=b.dataset.v;
+ if(k=="ck"){const id=+v||v;b.checked?SEL.add(id):SEL.delete(id);rr();return}
+ if(k=="tab"){T=v;if(DLG.open)DLG.close();if(S.view!="dropship")go("dropship");else rr()}
+ else if(k=="ch"){CH=v;PG=24;rr()}else if(k=="more"){PG+=24;rr()}else if(k=="ot"){OT=v;rr()}
+ else if(k=="det"){const p=prod(v);if(p)det(p)}else if(k=="dlgx")DLG.close();
+ else if(k=="add"){if(addL(v)){sv();toast("Ajouté à la liste d’import");if(DLG.open)det(prod(v));rr()}}
+ else if(k=="addsel"){let n=0;SEL.forEach(id=>n+=addL(id));SEL.clear();sv();toast(n+" produit(s) ajouté(s) à la liste d’import");rr()}
+ else if(k=="clrsel"){SEL.clear();rr()}
+ else if(k=="pub"){if(publish(+v)){sv();MBF.note("Produit publié en dropshipping");toast("Publié dans votre boutique");rr()}}
+ else if(k=="puball"){const L=DX().list;let n=0;for(let i=L.length-1;i>=0;i--)n+=publish(i);sv();if(n){MBF.note(n+" produit(s) publiés en dropshipping");toast(n+" produit(s) publié(s)")}rr()}
+ else if(k=="lrm"){DX().list.splice(+v,1);sv();rr()}
+ else if(k=="rule2"){DX().list.forEach(x=>{const s=prod(x.src);if(s)x.p=priceOf(gros(s))});sv();toast("Règle de prix appliquée");rr()}
+ else if(k=="sync"){const a=D.ads.find(x=>x.id==v);if(a){sync(a);sv();toast("Prix synchronisé");rr()}}
+ else if(k=="syncall"){mine().forEach(sync);sv();toast("Produits synchronisés avec les fournisseurs");rr()}
+ else if(k=="rm"){if(!confirm("Retirer ce produit de votre boutique ?"))return;D.ads=D.ads.filter(x=>x.id!=v);const i=P.findIndex(p=>p.id==v);if(i>=0)P.splice(i,1);sv();toast("Produit retiré");rr()}
+ else if(k=="edit"){const a=D.ads.find(x=>x.id==v),s=src(a);if(!a)return;const g=s?gros(s):a.ds.cost0||0;ED.innerHTML='<h3>Modifier le prix</h3><p class="x22e">'+esc(a.n)+' · prix fournisseur '+fmt(g)+'</p><label>Mon prix de vente (F)<input class="fi" id="dzep" inputmode="numeric" value="'+a.p+'" data-g="'+g+'"></label><b id="dzem" style="color:'+(a.p>g?"#15803d":"#b91c1c")+'">Bénéfice : '+fmt(a.p-g)+'</b><div class="x22row"><button class="btn o" data-dz="edx">Annuler</button><button class="btn" data-dz="edok" data-v="'+a.id+'">Enregistrer</button></div>';ED.showModal()}
+ else if(k=="edx")ED.close();
+ else if(k=="edok"){const a=D.ads.find(x=>x.id==v),p=parseInt(val("dzep").replace(/\D/g,""),10)||0,g=+$q("dzep").dataset.g;if(p<g)return toast("Le prix doit couvrir le prix fournisseur");a.p=p;const lp=prod(a.id);if(lp)lp.p=p;sv();ED.close();toast("Prix mis à jour");rr()}
+ else if(k=="fav"){const f=DX().fav,i=f.indexOf(v);i<0?f.push(v):f.splice(i,1);sv();rr()}
+ else if(k=="supv"){FV=v;T="find";PG=24;rr()}
+ else if(k=="msg"){if(DLG.open)DLG.close();go("chat",v)}
+ else if(k=="saver"){const r=DX().rule;r.m=val("dzrm");r.v=String(val("dzrv")).replace(",",".")||"1";r.r=val("dzrr");r.au=$q("dzau").checked?1:0;r.hide=$q("dzhd").checked?1:0;sv();toast("Règle de prix enregistrée");rr()}
+ else if(k=="sup"){setScf(myShop(),{ds:$q("xdo2").checked,dsd:+val("xdd2")});toast("Réglages fournisseur enregistrés");rr()}});
+/* fiche produit : rupture fournisseur */
+const deco=()=>{if(S.view!="produit")return;const p=prod(S.rid);if(!p||!p.ds||app.querySelector(".yzoos"))return;const s=src(p);if(s&&s.stock===0&&DX().rule.hide){const pp=app.querySelector(".pp");if(pp)pp.insertAdjacentHTML("afterbegin",'<div class="yzoos">Temporairement en rupture de stock chez le fournisseur.</div>')}};
+new MutationObserver(()=>requestAnimationFrame(deco)).observe(app,{childList:true});
+}
+
+/* ---- 22-centre-acheteur.js ---- */
+// Espace acheteur (décembre 2026) sur le modèle d'Amazon « Votre compte », AliExpress et Jumia : commandes par étape
+// (à confirmer, à expédier, expédiées, à évaluer, retours), suivi de commande avec étapes datées, « Acheter à nouveau »,
+// centre de coupons (récupérer / utiliser), retours et remboursements (demande, suivi, litige), historique de navigation,
+// niveau de membre. Côté vendeur, les retours se traitent dans « Retours » (23-centre-vendeur.js).
+{
+const sv=()=>MBF.sv(),ico=(n,s)=>typeof I=="function"?I(n,s||18):"";
+const W=()=>{const w=D.wal=D.wal||{};w.cp=w.cp||[];w.used=w.used||[];return w};
+D.ret=D.ret||[];D.otl=D.otl||{};
+const okey=o=>o.no+"|"+o.v;
+const myO=()=>D.user?(D.orders||[]).filter(o=>!o.ds&&(!o.b||o.b==D.user.nom)):[];
+/* journal des étapes : on date chaque statut la première fois qu'on le voit */
+const stamp=()=>{let ch=0;(D.orders||[]).forEach(o=>{const k=okey(o),t=D.otl[k]=D.otl[k]||{};if(!t.Envoyée){t.Envoyée=o.ts||Date.now();ch=1}if(o.s&&!t[o.s]){t[o.s]=Date.now();ch=1}});if(ch)sv()};
+const STEPS=[["Envoyée","Commande envoyée","La boutique a reçu votre commande."],["Confirmée","Confirmée par la boutique","Le vendeur prépare votre colis."],["Expédiée","Expédiée","Votre colis est en route."],["Terminée","Livrée","Commande reçue."]];
+const sIx=s=>s=="Livrée"?3:STEPS.findIndex(x=>x[0]==s);
+const dt=t=>t?new Date(t).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+const reviewed=o=>(D.rev||[]).some(r=>r.no==o.no&&r.v==o.v)||(D.rev||[]).some(r=>r.no==o.no);
+const retOf=o=>D.ret.find(r=>r.no==o.no&&r.v==o.v);
+const spent=()=>myO().filter(o=>o.s!="Annulée").reduce((a,o)=>a+(o.t||0),0);
+const LV=[["Bronze",0,"#c2703d"],["Argent",150,"#94a3b8"],["Or",500,"#d4a017"]];
+const lvl=()=>{const p=Math.floor(spent()/1000);let i=0;LV.forEach((l,k)=>{if(p>=l[1])i=k});return{p,l:LV[i],nx:LV[i+1]}};
+const findP=n=>P.find(p=>p.n==n)||P.find(p=>String(n).startsWith(p.n+" ("));
+const box=h=>'<div class="x22c">'+h+'</div>';
+const RS={"Demandée":"#b45309","Acceptée":"#1d4ed8","Article renvoyé":"#1d4ed8","Remboursée":"#15803d","Échangée":"#15803d","Refusée":"#b91c1c","Litige":"#7c3aed","Clôturée":"#64748b"};
+const pill=s=>'<span class="xap" style="--c:'+(RS[s]||"var(--mut)")+'">'+s+'</span>';
+/* ---------- Suivi de commande ---------- */
+const track=o=>{stamp();const t=D.otl[okey(o)]||{},ix=sIx(o.s),ko=o.s=="Annulée",r=retOf(o);
+ return '<div class="yzst2">'+(ko?'<div class="yzko">'+ico("x",18)+' Commande annulée '+dt(t.Annulée)+'</div>':STEPS.map((s,i)=>'<div class="'+(i<=ix?"on":"")+(i==ix?" cur":"")+'"><i></i><span><b>'+s[1]+'</b><small>'+(i<=ix?[dt(t[s[0]]||(i==3?t.Livrée:0)),s[2]].filter(Boolean).join(" · "):"")+'</small></span></div>').join(""))+'</div>'
+ +(o.track?'<p class="x22e">Numéro de suivi : <b>'+esc(o.track)+'</b></p>':'')+(r?'<p class="x22e">Retour : '+pill(r.st)+'</p>':'')};
+V.suivi=()=>need(()=>{const o=myO().find(x=>okey(x)==S.rid);if(!o)return '<h1 class="x22h">Suivi de commande</h1>'+box('<p class="x22e">Commande introuvable.</p><button class="btn" data-go="commandes">Mes commandes</button>');
+ const done=["Terminée","Livrée"].includes(o.s);
+ return '<div class="yqw" style="max-width:760px"><button class="yzbk" data-go="commandes">'+ico("back",16)+' Mes commandes</button><h1 class="x22h">Commande N° '+esc(String(o.no))+'</h1><p class="x22s">'+esc(o.v)+' · '+esc(o.d||"")+' · '+fmt(o.t||0)+'</p>'
+ +box('<b>Suivi</b>'+track(o))
+ +box('<b>Articles</b>'+(o.l||[]).map(x=>{const p=findP(x.n);return '<div class="x22row"><span class="yztp">'+(p?'<img src="'+A("assets/produits/"+p.i+".webp")+'" alt="">':'')+'<span>'+esc(x.n)+'<br><small>'+x.q+' × '+fmt(x.p)+'</small></span></span>'+(p?'<button class="btn o" data-zb="again1" data-v="'+p.id+'">Racheter</button>':'')+'</div>'}).join(""))
+ +'<div class="yzbtns"><button class="btn" data-zb="again" data-v="'+esc(okey(o))+'">'+ico("cart",16)+' Acheter à nouveau</button><button class="btn o" data-zb="chat" data-v="'+esc(o.v)+'">'+ico("msg",16)+' Contacter la boutique</button>'+(done&&!reviewed(o)?'<button class="btn o" data-go="avis">'+ico("star",16)+' Évaluer</button>':'')+(done||o.s=="Expédiée"?(retOf(o)?'<button class="btn o" data-go="retours">Voir mon retour</button>':'<button class="btn o" data-zb="retnew" data-v="'+esc(okey(o))+'">Retourner un article</button>'):'')+'</div></div>'});
+/* panneau de suivi en haut de « Mes commandes » */
+const panel=()=>{const l=myO().filter(o=>["Envoyée","Confirmée","Expédiée"].includes(o.s));if(!l.length)return"";
+ return '<div class="x22c yzpan"><b>'+ico("truck",18)+' Commandes en cours ('+l.length+')</b>'+l.slice(0,4).map(o=>{const ix=sIx(o.s);return '<button class="yzpo" data-zb="track" data-v="'+esc(okey(o))+'"><span><b>'+esc(o.v)+'</b> · N° '+esc(String(o.no))+'<small>'+STEPS[ix][1]+'</small></span><span class="yzpb"><i style="width:'+((ix+1)/4*100)+'%"></i></span>'+ico("chevr",16)+'</button>'}).join("")+'</div>'};
+/* ---------- Acheter à nouveau ---------- */
+V.racheter=()=>need(()=>{const seen=new Set(),l=[];myO().filter(o=>o.s!="Annulée").forEach(o=>(o.l||[]).forEach(x=>{const p=findP(x.n);if(p&&!seen.has(p.id)){seen.add(p.id);l.push({p,d:o.d})}}));
+ return '<h1 class="x22h">Acheter à nouveau</h1><p class="x22s">Les produits que vous avez déjà commandés, pour les recommander en un geste.</p>'+(l.length?'<div class="yqgrid">'+l.map(({p,d})=>'<div class="yqc"><div class="yqi"><img '+IMG("assets/produits/"+p.i+".webp")+' alt="" data-p="'+p.id+'"></div><div class="yqbody"><b data-p="'+p.id+'">'+esc(p.n)+'</b><small>'+esc(p.v)+' · acheté le '+esc(d||"")+'</small><span class="yqpr">'+fmt(p.p)+'</span></div><div class="yqa"><button class="btn" data-zb="again1" data-v="'+p.id+'">'+ico("cart",14)+' Ajouter au panier</button></div></div>').join("")+'</div>':box('<p class="x22e">Vous n’avez encore rien commandé.</p><button class="btn" data-go="home">Découvrir le marché</button>'))});
+/* ---------- Coupons ---------- */
+let CT="dispo";
+const allCp=()=>(D.promos||[]).filter(x=>x.on);
+const cpCard=(c,mine)=>{const used=W().used.includes(c.c+"|"+c.v);return '<div class="yzcp'+(used?" off":"")+'"><div class="yzcpl"><b>-'+c.pct+' %</b><small>'+esc(c.v)+'</small></div><div class="yzcpr"><b>Code '+esc(c.c)+'</b><small>Sur tous les produits de la boutique'+(c.lv?' · offert pendant un live':'')+'</small>'+(used?'<small>Utilisé</small>':mine?'<button class="btn" data-zb="usecp" data-v="'+esc(c.c)+'|'+esc(c.v)+'">Utiliser</button>':W().cp.includes(c.c+"|"+c.v)?'<span class="btn o" style="pointer-events:none">Récupéré ✓</span>':'<button class="btn" data-zb="getcp" data-v="'+esc(c.c)+'|'+esc(c.v)+'">Récupérer</button>')+'</div></div>'};
+V.coupons=()=>{const a=allCp(),m=a.filter(c=>W().cp.includes(c.c+"|"+c.v));
+ return '<h1 class="x22h">Centre des coupons</h1><p class="x22s">Récupérez les réductions des boutiques et utilisez-les au moment de commander.</p><div class="yqt">'+[["dispo","À récupérer ("+a.length+")"],["mes","Mes coupons ("+m.length+")"]].map(([k,t])=>'<button data-zb="ct" data-v="'+k+'" class="'+(CT==k?"on":"")+'">'+t+'</button>').join("")+'</div>'
+ +((CT=="dispo"?a:m).length?'<div class="yzcps">'+(CT=="dispo"?a:m).map(c=>cpCard(c,CT=="mes")).join("")+'</div>':box('<p class="x22e">'+(CT=="dispo"?"Aucune boutique ne propose de coupon pour le moment.":"Vous n’avez pas encore récupéré de coupon.")+'</p>'))};
+/* ---------- Retours et remboursements ---------- */
+const RD=document.createElement("dialog");RD.className="x22d";document.body.append(RD);RD.addEventListener("click",e=>{if(e.target==RD)RD.close()});
+const REASONS=["Article endommagé ou cassé","Ne correspond pas à la description","Mauvais article reçu","Article incomplet","Taille ou couleur ne convient pas","J’ai changé d’avis"];
+const retNew=o=>{RD.innerHTML='<h3>Retourner un article</h3><p class="x22e">Commande N° '+esc(String(o.no))+' · '+esc(o.v)+'</p><div class="yzrl">'+(o.l||[]).map((x,i)=>'<label class="x22tg"><input type="checkbox" class="yzri" value="'+i+'" checked><span><b>'+esc(x.n)+'</b><small>'+x.q+' × '+fmt(x.p)+'</small></span></label>').join("")+'</div><label>Motif<select class="fi" id="zrr">'+REASONS.map(r=>'<option>'+r+'</option>').join("")+'</select></label><label>Ce que vous souhaitez<select class="fi" id="zrs"><option>Remboursement</option><option>Échange</option></select></label><label>Détails<textarea class="fi" id="zrd" rows="3" maxlength="400" placeholder="Décrivez le problème"></textarea></label><small class="x22e">La boutique a 48 h pour répondre. Sans accord, vous pouvez ouvrir un litige : l’équipe '+BR+' tranchera.</small><div class="x22row"><button class="btn o" data-zb="rx">Annuler</button><button class="btn" data-zb="rok" data-v="'+esc(okey(o))+'">Envoyer la demande</button></div>';RD.showModal()};
+let RT="cours";
+V.retours=()=>need(()=>{const mine=D.ret.filter(r=>r.by==D.user.nom),cur=mine.filter(r=>!["Remboursée","Échangée","Clôturée"].includes(r.st)),el=myO().filter(o=>["Terminée","Livrée","Expédiée"].includes(o.s)&&!retOf(o));
+ const L=RT=="cours"?cur:RT=="fini"?mine.filter(r=>!cur.includes(r)):null;
+ return '<h1 class="x22h">Retours et remboursements</h1><p class="x22s">Retournez un article dans les 7 jours suivant la livraison s’il ne vous convient pas.</p><div class="yqt">'+[["cours","En cours ("+cur.length+")"],["fini","Terminés"],["new","Nouveau retour"]].map(([k,t])=>'<button data-zb="rt" data-v="'+k+'" class="'+(RT==k?"on":"")+'">'+t+'</button>').join("")+'</div>'
+ +(L?(L.length?L.map(r=>box('<div class="x22row"><span><b>'+esc(r.v)+'</b> · commande N° '+esc(String(r.no))+'<br><small>'+r.items.map(esc).join(", ")+'</small><br><small>'+esc(r.reason)+' · '+esc(r.sol)+'</small></span>'+pill(r.st)+'</div><div class="yzhist">'+r.hist.map(h=>'<span><b>'+esc(h.s)+'</b> '+dt(h.ts)+(h.m?' — '+esc(h.m):'')+'</span>').join("")+'</div>'+(r.st=="Acceptée"?'<button class="btn" data-zb="sent" data-v="'+r.id+'">J’ai renvoyé l’article</button>':'')+(r.st=="Refusée"?'<button class="btn o" data-zb="lit" data-v="'+r.id+'">Ouvrir un litige</button>':'')+(r.st=="Demandée"?'<button class="btn o" data-zb="rcan" data-v="'+r.id+'">Annuler la demande</button>':''))).join(""):box('<p class="x22e">Aucun retour ici.</p>'))
+ :(el.length?el.map(o=>box('<div class="x22row"><span><b>'+esc(o.v)+'</b> · N° '+esc(String(o.no))+'<br><small>'+(o.l||[]).map(x=>x.q+"× "+esc(x.n)).join(", ")+' · '+fmt(o.t||0)+'</small></span><button class="btn" data-zb="retnew" data-v="'+esc(okey(o))+'">Retourner</button></div>')).join(""):box('<p class="x22e">Aucune commande livrée à retourner.</p>')))});
+const hist=(r,s,m)=>{r.st=s;r.hist.push({s,ts:Date.now(),m:m||""})};
+window.MBF.ret={hist};
+/* ---------- Historique de navigation ---------- */
+V.historique=()=>{const l=(D.vus||[]).map(prod).filter(Boolean);return '<div class="yqhd"><div><h1 class="x22h">Historique de navigation</h1><p class="x22s">Les produits que vous avez consultés.</p></div>'+(l.length?'<button class="btn o" data-zb="hclr">Effacer l’historique</button>':'')+'</div>'+(l.length?'<div class="yqgrid">'+l.map(p=>'<div class="yqc"><div class="yqi"><img '+IMG("assets/produits/"+p.i+".webp")+' alt="" data-p="'+p.id+'"></div><div class="yqbody"><b data-p="'+p.id+'">'+esc(p.n)+'</b><small>'+esc(p.v)+'</small><span class="yqpr">'+fmt(p.p)+'</span></div><div class="yqa"><button class="btn o" data-zb="hrm" data-v="'+p.id+'">Retirer</button></div></div>').join("")+'</div>':box('<p class="x22e">Aucun produit consulté récemment.</p>'))};
+/* ---------- Page compte : étapes de commande, portefeuille, niveau ---------- */
+const acct=()=>{if(S.view!="compte"||!D.user)return;const os=app.querySelector(".xmos");if(os&&!os.dataset.zb){os.dataset.zb=1;const l=myO(),n=f=>l.filter(f).length,b=(ic,t,n2,a)=>'<button type="button" '+a+'><span class="xmi2">'+ico(ic,24)+(n2?'<i class="xmbd">'+n2+'</i>':'')+'</span><small>'+t+'</small></button>';
+  os.innerHTML=b("clock","À confirmer",n(o=>o.s=="Envoyée"),'data-xm="ord" data-v="En cours"')+b("package","À expédier",n(o=>o.s=="Confirmée"),'data-xm="ord" data-v="En cours"')+b("truck","Expédiées",n(o=>o.s=="Expédiée"),'data-xm="ord" data-v="En cours"')+b("star","À évaluer",n(o=>["Terminée","Livrée"].includes(o.s)&&!reviewed(o)),'data-go="avis"')+b("back","Retours",D.ret.filter(r=>r.by==D.user.nom&&!["Remboursée","Échangée","Clôturée"].includes(r.st)).length,'data-go="retours"')}
+ const mc=os&&os.closest(".xmc");if(mc&&!app.querySelector(".yzwal")){const v=lvl(),cp=allCp().filter(c=>W().cp.includes(c.c+"|"+c.v)&&!W().used.includes(c.c+"|"+c.v)).length;
+  mc.insertAdjacentHTML("afterend",'<div class="xmc yzwal"><div class="xmch"><b>Mon portefeuille</b><span class="yqtier" style="--c:'+v.l[2]+'">Membre '+v.l[0]+'</span></div><div class="yzwg"><button data-go="coupons"><b>'+cp+'</b><small>Coupons</small></button><button data-go="depenses"><b>'+v.p+'</b><small>Points</small></button><button data-go="racheter"><b>'+ico("cart",20)+'</b><small>Acheter à nouveau</small></button><button data-go="historique"><b>'+ico("clock",20)+'</b><small>Historique</small></button></div>'+(v.nx?'<div class="yqbar"><i style="width:'+Math.min(100,Math.round(v.p/v.nx[1]*100))+'%"></i></div><small class="x22e">Encore '+(v.nx[1]-v.p)+' points (1 point par 1 000 F d’achats) pour devenir membre '+v.nx[0]+'.</small>':'<small class="x22e">Niveau maximum atteint, merci de votre fidélité !</small>')+'</div>')}};
+const ords=()=>{if(S.view!="commandes"||!D.user||app.querySelector(".yzpan"))return;const p=panel();if(!p)return;const h=app.querySelector(":scope>h1");(h||app.firstElementChild).insertAdjacentHTML("afterend",p)};
+const deco=()=>{try{stamp();acct();ords();side()}catch(e){console.error(e)}};
+const side=()=>{const sd=document.getElementById("side");if(!sd||!D.user)return;const c=sd.querySelector('.si[data-go="commandes"]');if(c&&!sd.querySelector('[data-go=retours]'))c.insertAdjacentHTML("afterend",'<button class="si" data-go="coupons"><i>'+ico("flame",20)+'</i>Coupons</button><button class="si" data-go="retours"><i>'+ico("back",20)+'</i>Retours</button>');sd.querySelectorAll('[data-go=coupons],[data-go=retours]').forEach(x=>x.classList.toggle("on",x.dataset.go==S.view))};
+let q=0;const sch=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;deco()})};new MutationObserver(sch).observe(app,{childList:true});{const sd=document.getElementById("side");if(sd)new MutationObserver(sch).observe(sd,{childList:true})}sch();
+document.addEventListener("click",e=>{const b=e.target.closest("[data-zb]");if(!b)return;const k=b.dataset.zb,v=b.dataset.v;
+ if(k=="track"){go("suivi",v)}
+ else if(k=="chat"){go("chat",v)}
+ else if(k=="again"){const o=myO().find(x=>okey(x)==v);let n=0;(o&&o.l||[]).forEach(x=>{const p=findP(x.n);if(p){S.cart[p.id]=(S.cart[p.id]||0)+x.q;n++}});MBF.sv();if(typeof badges=="function")badges();toast(n?"Articles ajoutés au panier":"Ces produits ne sont plus disponibles");if(n)go("panier")}
+ else if(k=="again1"){S.cart[v]=(S.cart[v]||0)+1;MBF.sv();if(typeof badges=="function")badges();toast("Ajouté au panier")}
+ else if(k=="ct"){CT=v;render_keep()}
+ else if(k=="getcp"){if(!D.user)return go("connexion");if(!W().cp.includes(v))W().cp.push(v);sv();toast("Coupon récupéré");render_keep()}
+ else if(k=="usecp"){const[c,sh]=v.split("|"),m=(D.promos||[]).find(x=>x.c==c&&x.v==sh);if(!m)return toast("Coupon expiré");const has=Object.keys(S.cart).some(id=>{const p=prod(id);return p&&p.v==sh});if(!has){toast("Ajoutez un produit de "+sh+" pour utiliser ce coupon");return go("boutique",sh)}S.promo={c:m.c,pct:m.pct,v:m.v};toast("Coupon appliqué : -"+m.pct+" % chez "+sh);go("panier")}
+ else if(k=="rt"){RT=v;render_keep()}
+ else if(k=="retnew"){const o=myO().find(x=>okey(x)==v);if(o)retNew(o)}
+ else if(k=="rx")RD.close();
+ else if(k=="rok"){const o=myO().find(x=>okey(x)==v);if(!o)return RD.close();const it=[...RD.querySelectorAll(".yzri:checked")].map(c=>{const x=o.l[+c.value];return x.q+"× "+x.n});if(!it.length)return toast("Choisissez au moins un article");
+  const r={id:Date.now(),no:o.no,v:o.v,by:D.user.nom,items:it,reason:val("zrr"),sol:val("zrs"),detail:val("zrd").trim(),st:"",hist:[],amt:o.t||0};hist(r,"Demandée",r.detail);D.ret.unshift(r);(D.msgs[o.v]=D.msgs[o.v]||[]).push({me:1,t:"[Retour] Commande "+o.no+" : "+it.join(", ")+". Motif : "+r.reason+". Souhait : "+r.sol+(r.detail?". "+r.detail:"")});MBF.note("Demande de retour envoyée à "+o.v);sv();RD.close();toast("Demande de retour envoyée");RT="cours";go("retours")}
+ else if(k=="sent"){const r=D.ret.find(x=>x.id==v);if(r){hist(r,"Article renvoyé");sv();toast("Merci, la boutique va vérifier l’article");render_keep()}}
+ else if(k=="lit"){const r=D.ret.find(x=>x.id==v);if(r){hist(r,"Litige","Transmis à l’équipe "+BR);D.reports=D.reports||[];D.reports.unshift({t:"Litige retour commande "+r.no+" ("+r.v+")",by:D.user.nom,d:Date.now()});sv();toast("Litige ouvert : l’équipe "+BR+" va examiner votre dossier");render_keep()}}
+ else if(k=="rcan"){const r=D.ret.find(x=>x.id==v);if(r){hist(r,"Clôturée","Annulée par l’acheteur");sv();render_keep()}}
+ else if(k=="hclr"){D.vus=[];sv();render_keep()}else if(k=="hrm"){D.vus=(D.vus||[]).filter(x=>x!=v&&x!=+v);sv();render_keep()}});
+/* bouton « Détails et suivi » sur chaque commande de la page Mes commandes */
+const addTrack=()=>{if(S.view!="commandes")return;app.querySelectorAll("#ol .cb").forEach(c=>{if(c.querySelector(".yztk"))return;const ch=c.querySelector('[data-x="chat"]'),m=c.textContent.match(/N° (\S+)/);if(!ch||!m)return;const o=myO().find(x=>String(x.no)==m[1]&&x.v==ch.dataset.v);if(!o)return;ch.insertAdjacentHTML("beforebegin",'<button class="btn yztk" data-zb="track" data-v="'+esc(okey(o))+'">'+ico("truck",16)+' Détails et suivi</button>');if(["Terminée","Livrée"].includes(o.s))ch.insertAdjacentHTML("afterend",'<button class="btn o yztk2" data-zb="again" data-v="'+esc(okey(o))+'">'+ico("cart",16)+' Racheter</button>')})};
+new MutationObserver(()=>{if(S.view=="commandes")addTrack()}).observe(app,{childList:true,subtree:true});
+}
+
+/* ---- 23-centre-vendeur.js ---- */
+// Espace vendeur (décembre 2026) sur le modèle de Jumia Vendor Center, Amazon Seller Central et TikTok Shop Seller Center :
+// santé du compte (note sur 100, indicateurs et seuils), centre des tâches « À faire », niveau vendeur, gestion du stock,
+// avis clients avec réponse, retours à traiter, campagnes de la plateforme (on s'inscrit avec une remise, le prix baisse
+// pendant la campagne puis revient tout seul) et page acheteur « Bons plans ».
+{
+const sv=()=>MBF.sv(),ico=(n,s)=>typeof I=="function"?I(n,s||18):"";
+const isSel=()=>!!(D.user&&D.user.role&&D.user.role!="Acheteur"),sh=()=>MBF.shop();
+D.camp=D.camp||{};D.campo=D.campo||{};D.ret=D.ret||[];
+const box=h=>'<div class="x22c">'+h+'</div>',kpi=(l,v,s)=>'<div class="xak"><small>'+l+'</small><b>'+v+'</b>'+(s?'<small>'+s+'</small>':"")+'</div>';
+const pill=(s,c)=>'<span class="xap" style="--c:'+c+'">'+s+'</span>';
+const mineA=()=>D.ads.filter(a=>a.v==sh());
+const myP=()=>P.filter(p=>p.v==sh());
+const ords=()=>D.orders.filter(o=>o.v==sh());
+const revs=()=>(D.rev||[]).filter(r=>r.v==sh());
+const rets=()=>D.ret.filter(r=>r.v==sh());
+const pimg=p=>p.img&&!/^assets\//.test(p.img)?p.img:A("assets/produits/"+p.i+".webp");
+const LOW=3;
+/* ---------- Santé du compte ---------- */
+const health=()=>{const o=ords(),n=o.length,canc=o.filter(x=>x.s=="Annulée").length,late=o.filter(x=>x.s=="Envoyée").length,done=o.filter(x=>["Terminée","Livrée"].includes(x.s)).length,rv=revs(),avg=rv.length?rv.reduce((a,r)=>a+(+r.s||0),0)/rv.length:0,rt=rets().length,unread=Object.values(D.unread||{}).reduce((a,b)=>a+(+b||0),0);
+ const M=[
+  {k:"Taux d’annulation",v:n?canc/n*100:0,u:"%",goal:"moins de 5 %",ok:x=>x<5,warn:x=>x<10,why:"Commandes annulées par rapport au total. Annuler souvent fait perdre la confiance des clients."},
+  {k:"Commandes non confirmées",v:n?late/n*100:0,u:"%",goal:"moins de 10 %",ok:x=>x<10,warn:x=>x<25,why:"Commandes encore « Envoyée » : confirmez-les vite, c’est ce que les clients regardent le plus."},
+  {k:"Note moyenne",v:avg,u:"/5",goal:"4,0 ou plus",ok:x=>!rv.length||x>=4,warn:x=>x>=3.5,why:"Moyenne des avis laissés par vos clients."},
+  {k:"Taux de retour",v:n?rt/n*100:0,u:"%",goal:"moins de 5 %",ok:x=>x<5,warn:x=>x<10,why:"Demandes de retour par rapport aux commandes : décrivez et photographiez fidèlement vos produits."},
+  {k:"Messages non lus",v:unread,u:"",goal:"0",ok:x=>x==0,warn:x=>x<=3,why:"Répondez à vos clients en moins de 24 h."}];
+ let sc=100;M.forEach(m=>{m.st=m.ok(m.v)?"ok":m.warn(m.v)?"warn":"bad";if(m.st=="warn")sc-=10;if(m.st=="bad")sc-=22});sc=Math.max(0,sc);
+ const lv=done>=50&&sc>=85?["Top vendeur","#7c3aed"]:done>=15&&sc>=75?["Vendeur pro","#ca8a04"]:done>=3?["Vendeur confirmé","#1d4ed8"]:["Nouveau vendeur","#64748b"];
+ return{M,sc,lv,done,col:sc>=80?"#15803d":sc>=60?"#b45309":"#b91c1c",lab:sc>=80?"Excellente":sc>=60?"À surveiller":"À risque"}};
+const fmtv=m=>(m.u=="/5"?(m.v?m.v.toFixed(1):"–"):m.u=="%"?(Math.round(m.v*10)/10):m.v)+(m.u&&!(m.u=="/5"&&!m.v)?" "+m.u:"");
+const SC={ok:"#15803d",warn:"#b45309",bad:"#b91c1c"};
+const todo=()=>{const o=ords(),a=mineA();return[
+ ["À confirmer",o.filter(x=>x.s=="Envoyée").length,"recues","clock"],["À expédier",o.filter(x=>x.s=="Confirmée").length,"recues","package"],["Retours à traiter",rets().filter(r=>["Demandée","Article renvoyé","Litige"].includes(r.st)).length,"retourssv","back"],["Messages non lus",Object.values(D.unread||{}).reduce((x,y)=>x+(+y||0),0),"messages","msg"],["Avis sans réponse",revs().filter(r=>!r.rep).length,"avisv","star"],["Stock faible",myP().filter(p=>p.stock!=null&&p.stock<=LOW).length,"stock","bell"],["Annonces en attente",a.filter(x=>x.st=="En attente").length,"annonces","file"],["Devis à envoyer",(D.quotes||[]).filter(q=>q.v==sh()&&!q.rep&&!q.st).length,"devis","file"]]};
+const card=()=>{const h=health(),t=todo();return '<section class="yzsc"><div class="x22c yzhc"><div class="yzring" style="--p:'+h.sc+';--c:'+h.col+'"><b>'+h.sc+'</b><small>/100</small></div><div><b>Santé du compte : <span style="color:'+h.col+'">'+h.lab+'</span></b><div><span class="yqtier" style="--c:'+h.lv[1]+'">'+h.lv[0]+'</span></div><small class="x22e">'+(h.M.filter(m=>m.st!="ok").map(m=>m.k+" à améliorer").join(" · ")||"Tous vos indicateurs sont au vert.")+'</small><button class="btn o" data-go="sante">Voir le détail</button></div></div>'
+ +'<div class="x22c"><b>À faire</b><div class="yztd">'+t.map(([l,n,g,i])=>'<button data-go="'+g+'" class="'+(n?"hot":"")+'"><span>'+ico(i,18)+'</span><b>'+n+'</b><small>'+l+'</small></button>').join("")+'</div></div></section>'};
+V.sante=()=>need(()=>{const h=health();return '<div class="yqw" style="max-width:900px"><h1 class="x22h">Santé du compte</h1><p class="x22s">Comme sur les grandes places de marché : de bons indicateurs mettent vos produits en avant ; de mauvais peuvent limiter votre visibilité.</p>'
+ +box('<div class="yzhc"><div class="yzring" style="--p:'+h.sc+';--c:'+h.col+'"><b>'+h.sc+'</b><small>/100</small></div><div><b style="font-size:1.2rem;color:'+h.col+'">'+h.lab+'</b><div><span class="yqtier" style="--c:'+h.lv[1]+'">'+h.lv[0]+'</span> · '+h.done+' commande(s) livrée(s)</div></div></div>')
+ +'<div class="yzml">'+h.M.map(m=>box('<div class="x22row"><span><b>'+m.k+'</b><br><small>Objectif : '+m.goal+'</small></span><b style="font-size:1.3rem;color:'+SC[m.st]+'">'+fmtv(m)+'</b></div><small class="x22e">'+m.why+'</small>')).join("")+'</div>'
+ +box('<b>Niveaux vendeur</b><div class="yzlv"><span><b>Nouveau vendeur</b><small>Pour démarrer</small></span><span><b style="color:#1d4ed8">Vendeur confirmé</b><small>3 commandes livrées</small></span><span><b style="color:#ca8a04">Vendeur pro</b><small>15 livrées et santé ≥ 75</small></span><span><b style="color:#7c3aed">Top vendeur</b><small>50 livrées et santé ≥ 85 · badge sur vos produits</small></span></div>')+'</div>'});
+/* ---------- Stock ---------- */
+let SF="all";
+V.stock=()=>need(()=>{const l=myP(),f={all:()=>1,low:p=>p.stock!=null&&p.stock>0&&p.stock<=LOW,out:p=>p.stock===0,none:p=>p.stock==null}[SF],L=l.filter(f);
+ return '<div class="yqw"><h1 class="x22h">Gestion du stock</h1><p class="x22s">Mettez à jour vos quantités : un produit à 0 s’affiche « épuisé » et vous êtes prévenu dès qu’il reste '+LOW+' pièces ou moins.</p><div class="yqk6">'+kpi("Produits",l.length)+kpi("En stock",l.filter(p=>p.stock==null||p.stock>LOW).length)+kpi("Stock faible",l.filter(p=>p.stock!=null&&p.stock>0&&p.stock<=LOW).length)+kpi("Épuisés",l.filter(p=>p.stock===0).length)+kpi("Pièces au total",l.reduce((a,p)=>a+(+p.stock||0),0))+kpi("Valeur du stock",fmt(l.reduce((a,p)=>a+(+p.stock||0)*p.p,0)))+'</div>'
+ +'<div class="yqpp">'+[["all","Tous"],["low","Stock faible"],["out","Épuisés"],["none","Quantité non renseignée"]].map(([k,t])=>'<button data-zv="sf" data-v="'+k+'" class="'+(SF==k?"on":"")+'">'+t+'</button>').join("")+'</div>'
+ +(L.length?'<div class="x22c yqtbl"><table><thead><tr><th>Produit</th><th>Prix</th><th>Stock</th><th>Modifier</th></tr></thead><tbody>'+L.map(p=>'<tr><td><span class="yztp"><img src="'+pimg(p)+'" alt=""><b data-p="'+p.id+'">'+esc(p.n)+'</b></span></td><td>'+fmt(p.p)+'</td><td>'+(p.stock==null?'<small>–</small>':p.stock===0?pill("Épuisé","#b91c1c"):p.stock<=LOW?pill(p.stock+" restant(s)","#b45309"):'<b>'+p.stock+'</b>')+'</td><td><span class="yzqty"><button data-zv="dec" data-v="'+p.id+'" aria-label="Moins">−</button><input class="fi" data-zv="qty" data-v="'+p.id+'" inputmode="numeric" value="'+(p.stock==null?"":p.stock)+'" placeholder="–"><button data-zv="inc" data-v="'+p.id+'" aria-label="Plus">+</button></span></td></tr>').join("")+'</tbody></table></div>':box('<p class="x22e">Aucun produit dans ce filtre.</p>'))+'</div>'});
+const setStock=(id,n)=>{const p=prod(id);if(!p)return;p.stock=n;const a=D.ads.find(x=>x.id==p.id);if(a&&a!==p)a.stock=n;if(n!=null&&n<=LOW)MBF.note((n?"Stock faible : ":"Épuisé : ")+p.n+(n?" ("+n+")":""));sv()};
+/* ---------- Avis clients ---------- */
+let AF=0;
+V.avisv=()=>need(()=>{const l=revs(),avg=l.length?l.reduce((a,r)=>a+(+r.s||0),0)/l.length:0,L=l.filter(r=>!AF||(AF==9?!r.rep:Math.round(r.s)==AF));
+ return '<div class="yqw" style="max-width:900px"><h1 class="x22h">Avis clients</h1><p class="x22s">Répondez publiquement à vos clients : une réponse polie rassure les prochains acheteurs.</p><div class="yq2"><div class="x22c"><div class="yzavg"><b>'+(avg?avg.toFixed(1):"–")+'</b><span>'+"★".repeat(Math.round(avg))+"☆".repeat(5-Math.round(avg))+'<small>'+l.length+' avis</small></span></div></div><div class="x22c">'+[5,4,3,2,1].map(s=>{const n=l.filter(r=>Math.round(r.s)==s).length;return '<div class="xdf"><span>'+s+' ★</span><i style="width:'+Math.max(3,l.length?n/l.length*100:3)+'%"></i><b>'+n+'</b></div>'}).join("")+'</div></div>'
+ +'<div class="yqpp">'+[[0,"Tous"],[9,"Sans réponse"],[5,"5 ★"],[4,"4 ★"],[3,"3 ★"],[2,"2 ★"],[1,"1 ★"]].map(([k,t])=>'<button data-zv="af" data-v="'+k+'" class="'+(AF==k?"on":"")+'">'+t+'</button>').join("")+'</div>'
+ +(L.length?L.map(r=>{const i=D.rev.indexOf(r);return box('<div class="x22row"><span><b>'+esc(r.by||"Client")+'</b> · <span style="color:#ca8a04">'+"★".repeat(Math.round(r.s))+'</span><br><small>Commande '+esc(String(r.no||""))+(r.d?' · '+new Date(r.d).toLocaleDateString("fr-FR"):'')+'</small></span></div><p>'+esc(r.t||"")+'</p>'+(r.rep?'<div class="yzrep"><b>Votre réponse</b><p>'+esc(r.rep)+'</p></div>':'<div class="yzrf"><textarea class="fi" id="zrep'+i+'" rows="2" maxlength="400" placeholder="Répondre à ce client"></textarea><button class="btn" data-zv="rep" data-v="'+i+'">Publier la réponse</button></div>'))}).join(""):box('<p class="x22e">Aucun avis ici pour le moment.</p>'))+'</div>'});
+/* ---------- Retours (vendeur) ---------- */
+V.retourssv=()=>need(()=>{const l=rets(),H=(window.MBF.ret||{}).hist;
+ return '<div class="yqw" style="max-width:900px"><h1 class="x22h">Retours clients</h1><p class="x22s">Répondez sous 48 h. Si vous refusez, le client peut ouvrir un litige auprès de l’équipe '+BR+'.</p>'
+ +(l.length?l.map(r=>box('<div class="x22row"><span><b>'+esc(r.by)+'</b> · commande N° '+esc(String(r.no))+'<br><small>'+r.items.map(esc).join(", ")+'</small><br><small>Motif : '+esc(r.reason)+' · souhait : <b>'+esc(r.sol)+'</b>'+(r.amt?' · '+fmt(r.amt):'')+'</small>'+(r.detail?'<br><small>« '+esc(r.detail)+' »</small>':'')+'</span><span class="pl">'+esc(r.st)+'</span></div><div class="yzhist">'+r.hist.map(h=>'<span><b>'+esc(h.s)+'</b> '+new Date(h.ts).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+(h.m?' — '+esc(h.m):'')+'</span>').join("")+'</div><div class="yzbtns">'
+  +(r.st=="Demandée"?'<button class="btn" data-zv="racc" data-v="'+r.id+'">Accepter le retour</button><button class="btn o" data-zv="rref" data-v="'+r.id+'">Refuser</button>':'')
+  +(["Acceptée","Article renvoyé","Litige"].includes(r.st)?'<button class="btn" data-zv="rdone" data-v="'+r.id+'">'+(r.sol=="Échange"?"Article échangé":"Remboursement effectué")+'</button>':'')
+  +'<button class="btn o" data-zv="chat" data-v="'+esc(r.by)+'">'+ico("msg",14)+' Écrire au client</button></div>')).join(""):box('<p class="x22e">Aucune demande de retour. Bravo !</p>'))+'</div>'});
+/* ---------- Campagnes ---------- */
+const Y=new Date().getFullYear(),d0=(m,d,y)=>new Date(y==null?Y:y,m-1,d).getTime();
+const wk=()=>{const n=new Date(),f=new Date(n);f.setHours(0,0,0,0);const dd=(5-f.getDay()+7)%7;f.setDate(f.getDate()+(n.getDay()==6||n.getDay()==0?-((n.getDay()+2)%7):dd));const t=new Date(f);t.setDate(f.getDate()+3);return[f.getTime(),t.getTime()]};
+const CAMPS=()=>{const w=wk();return[
+ {id:"wk",n:"Ventes flash du week-end",d:"Chaque vendredi, samedi et dimanche : vos produits dans la sélection flash.",min:10,from:w[0],to:w[1],c:"#dc2626"},
+ {id:"indep",n:"Fête de l’indépendance",d:"Du 5 au 11 décembre : les meilleures offres du pays.",min:10,from:d0(12,5),to:d0(12,12),c:"#15803d"},
+ {id:"fin",n:"Fêtes de fin d’année",d:"Cadeaux et repas de fête, jusqu’au 2 janvier.",min:15,from:d0(12,15),to:d0(1,3,Y+1),c:"#ca8a04"},
+ {id:"valent",n:"Saint-Valentin",d:"Bijoux, parfums, mode et cadeaux.",min:10,from:d0(2,7,Y+(new Date().getMonth()>1?1:0)),to:d0(2,15,Y+(new Date().getMonth()>1?1:0)),c:"#db2777"},
+ {id:"femme",n:"Journée de la femme",d:"Autour du 8 mars : beauté, mode, pagnes.",min:10,from:d0(3,1,Y+(new Date().getMonth()>2?1:0)),to:d0(3,9,Y+(new Date().getMonth()>2?1:0)),c:"#7c3aed"},
+ {id:"rentree",n:"Rentrée scolaire",d:"Fournitures, sacs, téléphones et ordinateurs.",min:10,from:d0(9,1,Y+(new Date().getMonth()>9?1:0)),to:d0(10,6,Y+(new Date().getMonth()>9?1:0)),c:"#1d4ed8"},
+ {id:"bf",n:"Black Friday",d:"La plus grosse semaine de réductions.",min:20,from:d0(11,24,Y+(new Date().getMonth()>10?1:0)),to:d0(12,2,Y+(new Date().getMonth()>10?1:0)),c:"#111827"}].sort((a,b)=>a.from-b.from)};
+const cst=c=>Date.now()<c.from?"À venir":Date.now()>=c.to?"Terminée":"En cours";
+const disc=(o,p)=>Math.round(o*(1-p/100)/100)*100;
+const applyC=()=>{const live={};Object.entries(D.camp).forEach(([s,l])=>(l||[]).forEach(j=>{const c=CAMPS().find(x=>x.id==j.cid);if(c&&cst(c)=="En cours")j.pids.forEach(id=>{if(!live[id]||live[id].pct<j.pct)live[id]={pct:j.pct,c}})}));let ch=0;
+ Object.keys(D.campo).forEach(id=>{if(!live[id]){const p=prod(id);if(p){p.p=D.campo[id];delete p.old;delete p.camp;const a=D.ads.find(x=>x.id==p.id);if(a&&a!==p){a.p=p.p;delete a.old;delete a.camp}}delete D.campo[id];ch=1}});
+ Object.entries(live).forEach(([id,x])=>{const p=prod(id);if(!p)return;if(D.campo[id]==null){D.campo[id]=p.p;ch=1}const np=disc(D.campo[id],x.pct);if(p.p!=np||p.camp!=x.c.n){p.p=np;p.old=D.campo[id];p.camp=x.c.n;const a=D.ads.find(y=>y.id==p.id);if(a&&a!==p){a.p=np;a.old=p.old;a.camp=p.camp}ch=1}});if(ch)sv();return live};
+setTimeout(applyC,0);setInterval(applyC,60000);
+const CD=document.createElement("dialog");CD.className="x22d";document.body.append(CD);CD.addEventListener("click",e=>{if(e.target==CD)CD.close()});
+const join=c=>{const j=(D.camp[sh()]||[]).find(x=>x.cid==c.id)||{pct:c.min,pids:[]},l=myP().filter(p=>!p.ds);
+ CD.innerHTML='<h3>'+esc(c.n)+'</h3><p class="x22e">'+new Date(c.from).toLocaleDateString("fr-FR")+' → '+new Date(c.to-1).toLocaleDateString("fr-FR")+' · remise minimum '+c.min+' %</p><label>Remise accordée<select class="fi" id="zcp">'+[5,10,15,20,25,30,40,50].filter(n=>n>=c.min).map(n=>'<option value="'+n+'"'+(n==j.pct?" selected":"")+'>-'+n+' %</option>').join("")+'</select></label><b>Produits inscrits</b><div class="yzrl">'+(l.length?l.map(p=>'<label class="x22tg"><input type="checkbox" class="yzcpk" value="'+p.id+'"'+(j.pids.some(x=>x==p.id)?" checked":"")+'><span><b>'+esc(p.n)+'</b><small>'+fmt(D.campo[p.id]!=null?D.campo[p.id]:p.p)+'</small></span></label>').join(""):'<p class="x22e">Publiez d’abord des produits.</p>')+'</div><small class="x22e">Pendant la campagne, le prix baisse automatiquement, avec le badge de la campagne et le prix barré. Il revient tout seul à la fin.</small><div class="x22row"><button class="btn o" data-zv="cx">Annuler</button>'+(j.pids.length?'<button class="btn o" data-zv="cleave" data-v="'+c.id+'">Se désinscrire</button>':'')+'<button class="btn" data-zv="cok" data-v="'+c.id+'">Valider</button></div>';CD.showModal()};
+V.campagnes=()=>need(()=>{const my=D.camp[sh()]||[],cs=CAMPS().filter(c=>cst(c)!="Terminée");
+ return '<div class="yqw"><h1 class="x22h">Campagnes '+BR+'</h1><p class="x22s">Inscrivez vos produits aux opérations commerciales du site : ils apparaissent dans « Bons plans » avec un badge et le prix barré.</p><div class="yqgrid yzcg">'+cs.map(c=>{const j=my.find(x=>x.cid==c.id),st=cst(c);return '<div class="yqc"><div class="yzch" style="--c:'+c.c+'"><b>'+esc(c.n)+'</b><small>'+new Date(c.from).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+' → '+new Date(c.to-1).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+'</small></div><div class="yqbody"><small style="white-space:normal">'+esc(c.d)+'</small><small>Remise minimum : '+c.min+' %</small>'+(j&&j.pids.length?'<b style="color:#15803d">Inscrit · '+j.pids.length+' produit(s) à -'+j.pct+' %</b>':'')+'</div><div class="yqa">'+pill(st,st=="En cours"?"#15803d":"#1d4ed8")+'<button class="btn'+(j&&j.pids.length?" o":"")+'" data-zv="cj" data-v="'+c.id+'">'+(j&&j.pids.length?"Modifier":"Participer")+'</button></div></div>'}).join("")+'</div></div>'});
+let BP="";
+V.bonsplans=()=>{const live=applyC(),cs=CAMPS().filter(c=>cst(c)=="En cours"),ids=Object.keys(live);const l=ids.map(prod).filter(Boolean).filter(p=>!BP||p.camp==BP);
+ const left=c=>{const s=Math.max(0,c.to-Date.now()),d=Math.floor(s/864e5),h=Math.floor(s%864e5/36e5);return(d?d+" j ":"")+h+" h"};
+ return '<h1 class="x22h">Bons plans</h1><p class="x22s">Les réductions des campagnes en cours, choisies par les boutiques.</p>'+(cs.length?'<div class="yqchips"><button data-zv="bp" data-v="" class="'+(!BP?"on":"")+'">Tout</button>'+cs.map(c=>'<button data-zv="bp" data-v="'+esc(c.n)+'" class="'+(BP==c.n?"on":"")+'">'+esc(c.n)+' · fin dans '+left(c)+'</button>').join("")+'</div>':'')
+ +(l.length?'<div class="yqgrid">'+l.map(p=>'<div class="yqc"><div class="yqi"><img src="'+pimg(p)+'" alt="" data-p="'+p.id+'"><span class="yqb2" style="left:8px;right:auto">-'+Math.round((1-p.p/p.old)*100)+' %</span></div><div class="yqbody"><b data-p="'+p.id+'">'+esc(p.n)+'</b><small>'+esc(p.v)+' · '+esc(p.camp||"")+'</small><span class="yqpr">'+fmt(p.p)+' <s style="color:var(--mut);font-weight:400;font-size:.82rem">'+fmt(p.old)+'</s></span></div><div class="yqa"><button class="btn" data-zv="cart" data-v="'+p.id+'">'+ico("cart",14)+' Ajouter</button></div></div>').join("")+'</div>':box('<p class="x22e">Aucun bon plan en ce moment. Revenez pendant les ventes flash du week-end !</p>'))};
+/* badge de campagne sur la fiche produit */
+const pdeco=()=>{if(S.view!="produit")return;const p=prod(S.rid),pp=app.querySelector(".pp");if(!p||!p.camp||!p.old||!pp||app.querySelector(".yzcb"))return;pp.insertAdjacentHTML("afterbegin",'<div class="yzcb">'+ico("flame",16)+' <b>'+esc(p.camp)+'</b> · -'+Math.round((1-p.p/p.old)*100)+' % · au lieu de <s>'+fmt(p.old)+'</s></div>')};
+/* ---------- Navigation ---------- */
+const NEW=[["sante","Santé du compte","shield"],["stock","Stock","package"],["retourssv","Retours","back"],["avisv","Avis clients","star"],["campagnes","Campagnes","flame"],["dropship","Dropshipping","truck"],["affprog","Affiliation","users"]];
+if(typeof VD!="undefined")NEW.forEach(([k])=>{if(!VD.includes(k))VD.push(k)});
+if(typeof SV!="undefined")NEW.slice(0,5).forEach(([k,l])=>{if(!SV.some(x=>x[0]==k)){SV.push([k,l]);SW.push(k);SELL.push(k)}});
+const side=()=>{const sd=document.getElementById("side");if(!sd)return;const r=sd.querySelector('.si[data-go="recues"]');
+ if(r&&!sd.querySelector(".yzsl")){r.insertAdjacentHTML("afterend",'<div class="sl yzsl">PERFORMANCE ET CROISSANCE</div>'+NEW.map(([k,l,i])=>'<button class="si" data-go="'+k+'"><i>'+ico(i,20)+'</i>'+l+'</button>').join(""))}
+ if(r)sd.querySelectorAll(".yzsl~.si").forEach(x=>x.classList.toggle("on",x.dataset.go==S.view));
+ if(!r){const c=sd.querySelector('.si[data-go="boutiques"]');if(c&&!sd.querySelector('[data-go=bonsplans]'))c.insertAdjacentHTML("afterend",'<button class="si" data-go="bonsplans"><i>'+ico("flame",20)+'</i>Bons plans</button>');const b=sd.querySelector('[data-go=bonsplans]');if(b)b.classList.toggle("on",S.view=="bonsplans")}};
+const dash=()=>{if(S.view!="tableau"||!D.user||!isSel()||app.querySelector(".yzsc"))return;const kp=app.querySelector(".kp")||app.querySelector(":scope>h1");if(kp)kp.insertAdjacentHTML(kp.classList.contains("kp")?"beforebegin":"afterend",card())};
+const deco=()=>{try{side();dash();pdeco()}catch(e){console.error(e)}};
+let q=0;const sch=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;deco()})};new MutationObserver(sch).observe(app,{childList:true});{const sd=document.getElementById("side");if(sd)new MutationObserver(sch).observe(sd,{childList:true})}sch();
+const rr=()=>render_keep();
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.zv=="qty"){const v=t.value.replace(/\D/g,"");setStock(t.dataset.v,v===""?null:+v);rr()}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-zv]");if(!b)return;const k=b.dataset.zv,v=b.dataset.v;
+ if(k=="chat"){go("chat",v)}
+ else if(k=="sf"){SF=v;rr()}else if(k=="af"){AF=+v;rr()}else if(k=="bp"){BP=v;rr()}
+ else if(k=="inc"||k=="dec"){const p=prod(v);if(!p)return;const n=Math.max(0,(+p.stock||0)+(k=="inc"?1:-1));setStock(v,n);rr()}
+ else if(k=="rep"){const t=val("zrep"+v).trim();if(!t)return toast("Écrivez votre réponse");D.rev[+v].rep=t;sv();toast("Réponse publiée");rr()}
+ else if(k=="racc"||k=="rref"||k=="rdone"){const r=D.ret.find(x=>x.id==v),H=(window.MBF.ret||{}).hist;if(!r||!H)return;
+  if(k=="racc")H(r,"Acceptée","Renvoyez l’article à la boutique");else if(k=="rref"){const m=prompt("Motif du refus (visible par le client) :","");if(m===null)return;H(r,"Refusée",m)}else H(r,r.sol=="Échange"?"Échangée":"Remboursée");
+  (D.msgs[r.by]=D.msgs[r.by]||[]).push({me:1,t:"[Retour] Commande "+r.no+" : "+r.st+"."});MBF.note("Retour "+r.no+" : "+r.st);sv();rr()}
+ else if(k=="cj"){const c=CAMPS().find(x=>x.id==v);if(c)join(c)}
+ else if(k=="cx")CD.close();
+ else if(k=="cok"||k=="cleave"){const l=D.camp[sh()]=(D.camp[sh()]||[]).filter(x=>x.cid!=v);if(k=="cok"){const pids=[...CD.querySelectorAll(".yzcpk:checked")].map(c=>+c.value||c.value);if(pids.length){l.push({cid:v,pct:+val("zcp"),pids});toast("Inscription enregistrée")}}else toast("Désinscription enregistrée");sv();applyC();CD.close();rr()}
+ else if(k=="cart"){S.cart[v]=(S.cart[v]||0)+1;sv();if(typeof badges=="function")badges();toast("Ajouté au panier")}});
+}
+
+/* ---- 24-live-pro.js ---- */
+// Shopping en direct : outils de vente façon TikTok Shop Live et Shopee Live (décembre 2026).
+// Vendeur : ventes flash avec compte à rebours et quantité limitée, coupons lâchés en direct (utilisables au panier),
+// tirage au sort par mot-clé dans le chat, statistiques en temps réel (ventes, chiffre d'affaires, meilleurs fans),
+// modération (mots interdits, spectateurs mis en sourdine). Spectateur : bannières flash / coupon / tirage, « Acheter
+// maintenant », annonces « X vient d'acheter ». Rediffusions : l'enregistrement du live est gardé sur l'appareil avec
+// les moments où chaque produit a été présenté, et se regarde depuis l'onglet « Rediffusions ».
+{
+const LV=window.MBF.LV;if(!LV)return;
+const CH=("BroadcastChannel" in window)?new BroadcastChannel("mbf-live"):null,send=m=>{try{CH&&CH.postMessage(m)}catch(e){}};
+const me=()=>D.user?D.user.nom:"Invité",sv=()=>MBF.sv(),ico=(n,s)=>typeof I=="function"?I(n,s||18):"";
+const ov=()=>document.getElementById("xlv"),host=()=>LV.mode=="host"&&LV.host,view=()=>LV.mode=="view"&&LV.cur;
+const left=e=>{const s=Math.max(0,Math.ceil((e-Date.now())/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const feed=t=>{const f=document.getElementById("xlfeed");if(!f)return;f.insertAdjacentHTML("beforeend",'<div class="xlm sys">'+esc(t)+'</div>');f.scrollTop=f.scrollHeight};
+const chip=t=>{const o=ov();if(!o)return;const c=document.createElement("div");c.className="yzbuy";c.textContent=t;o.append(c);setTimeout(()=>c.remove(),3200)};
+/* ---------- état côté vendeur ---------- */
+const H={flash:null,cpn:null,gw:null,ban:[],mute:[],sales:0,gmv:0,fans:{},gwp:new Set(),moments:[]};
+const reset=()=>{Object.assign(H,{flash:null,cpn:null,gw:null,sales:0,gmv:0,fans:{},gwp:new Set(),moments:[]});H.ban=(D.lvban||[]).slice()};
+const state=()=>({t:"x-st",id:LV.host.id,flash:H.flash,cpn:H.cpn,gw:H.gw&&{prize:H.gw.prize,kw:H.gw.kw,end:H.gw.end,n:H.gwp.size},ban:H.ban,mute:H.mute});
+let hostId=null;
+setInterval(()=>{if(host()){if(hostId!=LV.host.id){hostId=LV.host.id;reset()}
+ if(H.flash&&(Date.now()>H.flash.end||H.flash.left<=0)){feed("Vente flash terminée : "+H.flash.n);H.flash=null}
+ if(H.cpn&&(Date.now()>H.cpn.end||H.cpn.left<=0))H.cpn=null;
+ if(H.gw&&Date.now()>H.gw.end)draw();
+ send(state());paintHost()}else if(view())paintView()},1000);
+const draw=()=>{const l=[...H.gwp],g=H.gw;H.gw=null;if(!l.length){feed("Tirage au sort terminé : aucun participant.");send({t:"x-win",id:LV.host.id,name:"",prize:g.prize});return}const w=l[Math.floor(Math.random()*l.length)];feed("🎉 Gagnant du tirage : "+w+" ("+g.prize+")");send({t:"x-win",id:LV.host.id,name:w,prize:g.prize});win(w,g.prize);MBF.note("Tirage au sort du live : "+w+" gagne "+g.prize)};
+/* ---------- messages ---------- */
+if(CH)CH.onmessage=e=>{const m=e.data||{};
+ if(host()&&m.id==LV.host.id){
+  if(m.t=="chat"){H.fans[m.name]=(H.fans[m.name]||0)+1;if(H.gw&&String(m.text).toLowerCase().includes(H.gw.kw.toLowerCase()))H.gwp.add(m.name)}
+  else if(m.t=="like"){H.fans[m.name||"?"]=(H.fans[m.name||"?"]||0)}
+  else if(m.t=="x-buy"){H.sales+=m.q||1;H.gmv+=(m.p||0)*(m.q||1);H.fans[m.name]=(H.fans[m.name]||0)+5;if(m.flash&&H.flash)H.flash.left=Math.max(0,H.flash.left-(m.q||1));feed("🛍 "+m.name+" vient d’acheter "+m.item);chip("🛍 "+m.name+" vient d’acheter");paintHost()}
+  else if(m.t=="x-cpget"&&H.cpn){H.cpn.left=Math.max(0,H.cpn.left-1);feed("🎟 "+m.name+" a récupéré le coupon")}}
+ else if(view()&&m.id==LV.cur.id){
+  if(m.t=="x-st"){LV.cur.x=m;paintView()}
+  else if(m.t=="x-buy"&&m.name!=me()){feed("🛍 "+m.name+" vient d’acheter "+m.item);chip("🛍 "+m.name+" vient d’acheter")}
+  else if(m.t=="x-win")win(m.name,m.prize)}};
+/* ---------- panneau vendeur ---------- */
+let PT="flash";
+const items=()=>(LV.host&&LV.host.items)||[];
+const panel=()=>{const its=items();let b="";
+ if(PT=="flash")b=H.flash?'<div class="yzlx"><b>⚡ '+esc(H.flash.n)+'</b><span>'+fmt(H.flash.price)+' <s>'+fmt(H.flash.old)+'</s></span><small>Reste '+H.flash.left+'/'+H.flash.qty+' · fin dans <i data-end="'+H.flash.end+'">'+left(H.flash.end)+'</i></small><button class="btn o" data-zl="fstop">Arrêter</button></div>':(its.length?'<label>Produit<select class="fi" id="zlfp">'+its.map(it=>'<option value="'+it.id+'">'+esc(it.n)+' · '+fmt(it.p)+'</option>').join("")+'</select></label><div class="yzl3"><label>Remise<select class="fi" id="zlfr">'+[10,15,20,30,40,50].map(n=>'<option value="'+n+'"'+(n==20?" selected":"")+'>-'+n+' %</option>').join("")+'</select></label><label>Quantité<input class="fi" id="zlfq" inputmode="numeric" value="10"></label><label>Durée<select class="fi" id="zlfd"><option value="1">1 min</option><option value="3" selected>3 min</option><option value="5">5 min</option><option value="10">10 min</option></select></label></div><button class="btn" data-zl="fgo">⚡ Lancer la vente flash</button>':'<p class="x22e">Ajoutez d’abord un produit au live.</p>');
+ else if(PT=="cpn")b=H.cpn?'<div class="yzlx"><b>🎟 Coupon '+esc(H.cpn.c)+' · -'+H.cpn.pct+' %</b><small>Reste '+H.cpn.left+'/'+H.cpn.qty+' · fin dans <i data-end="'+H.cpn.end+'">'+left(H.cpn.end)+'</i></small><button class="btn o" data-zl="cstop">Arrêter</button></div>':'<p class="x22e">Les spectateurs récupèrent le coupon en un geste et l’utilisent au panier sur toute votre boutique.</p><div class="yzl3"><label>Remise<select class="fi" id="zlcr">'+[5,10,15,20,25].map(n=>'<option value="'+n+'"'+(n==10?" selected":"")+'>-'+n+' %</option>').join("")+'</select></label><label>Nombre<input class="fi" id="zlcq" inputmode="numeric" value="20"></label><label>Durée<select class="fi" id="zlcd"><option value="2">2 min</option><option value="5" selected>5 min</option><option value="15">15 min</option></select></label></div><button class="btn" data-zl="cgo">🎟 Lâcher le coupon</button>';
+ else if(PT=="gw")b=H.gw?'<div class="yzlx"><b>🎁 '+esc(H.gw.prize)+'</b><small>Mot-clé « '+esc(H.gw.kw)+' » · '+H.gwp.size+' participant(s) · tirage dans <i data-end="'+H.gw.end+'">'+left(H.gw.end)+'</i></small><button class="btn" data-zl="gdraw">Tirer au sort maintenant</button></div>':'<label>Lot à gagner<input class="fi" id="zlgp" maxlength="60" placeholder="Ex. un pagne wax offert"></label><div class="yzl3"><label>Mot-clé à écrire<input class="fi" id="zlgk" maxlength="20" value="JE PARTICIPE"></label><label>Durée<select class="fi" id="zlgd"><option value="1">1 min</option><option value="3" selected>3 min</option><option value="5">5 min</option></select></label></div><button class="btn" data-zl="ggo">🎁 Lancer le tirage</button>';
+ else if(PT=="st"){const v=Object.values(LV.pcs||{}).filter(pc=>pc.connectionState=="connected").length,f=Object.entries(H.fans).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  b='<div class="yzlk"><div><b>'+v+'</b><small>spectateurs</small></div><div><b>'+(LV.st.likes||0)+'</b><small>cœurs</small></div><div><b>'+(LV.st.comments||0)+'</b><small>commentaires</small></div><div><b>'+(LV.st.carts||0)+'</b><small>ajouts panier</small></div><div><b>'+H.sales+'</b><small>achats</small></div><div><b>'+fmt(H.gmv)+'</b><small>ventes</small></div></div><b>Meilleurs fans</b>'+(f.length?f.map(([n,s],i)=>'<div class="x22row"><span>'+(["🥇","🥈","🥉"][i]||"·")+' '+esc(n)+'</span><small>'+s+' pts</small></div>').join(""):'<p class="x22e">Pas encore d’interaction.</p>')}
+ else b='<label>Mots interdits (séparés par des virgules)<input class="fi" id="zlban" value="'+esc(H.ban.join(", "))+'"></label><button class="btn o" data-zl="bsave">Enregistrer</button><label>Mettre un spectateur en sourdine<input class="fi" id="zlmu" placeholder="Nom affiché"></label><button class="btn o" data-zl="mute">Mettre en sourdine</button>'+(H.mute.length?'<div class="yzchl">'+H.mute.map(n=>'<button data-zl="unmute" data-v="'+esc(n)+'">'+esc(n)+' ✕</button>').join("")+'</div>':'');
+ return '<div class="yqt">'+[["flash","⚡ Flash"],["cpn","🎟 Coupon"],["gw","🎁 Tirage"],["st","📊 Stats"],["mod","🛡 Modération"]].map(([k,t])=>'<button data-zl="pt" data-v="'+k+'" class="'+(PT==k?"on":"")+'">'+t+'</button>').join("")+'</div><div class="yzlb">'+b+'</div>'};
+const paintHost=()=>{const o=ov();if(!o||!host())return;if(!o.querySelector(".yzltb"))o.insertAdjacentHTML("beforeend",'<button class="yzltb" data-zl="tools">'+ico("flame",18)+' Outils de vente</button><div class="yzlp" hidden></div>');
+ const p=o.querySelector(".yzlp");if(!p.hidden&&!p.contains(document.activeElement)){p.innerHTML=panel()}else if(!p.hidden)p.querySelectorAll("[data-end]").forEach(i=>i.textContent=left(+i.dataset.end));
+ const b=o.querySelector(".yzltb");b.classList.toggle("on",!!(H.flash||H.cpn||H.gw))};
+/* ---------- bannières spectateur ---------- */
+const W=()=>{const w=D.wal=D.wal||{};w.cp=w.cp||[];w.used=w.used||[];return w};
+D.lvfl=D.lvfl||{};
+const restore=()=>{let ch=0;Object.entries(D.lvfl).forEach(([id,f])=>{if(Date.now()>f.end){const p=prod(id);if(p&&p.p==f.price){p.p=f.orig;if(p.old==f.orig&&!p.camp)delete p.old}delete D.lvfl[id];ch=1}});if(ch)sv()};setInterval(restore,5000);restore();
+const paintView=()=>{const o=ov(),x=LV.cur&&LV.cur.x;if(!o||!x)return;let w=o.querySelector(".yzvw");if(!w){o.insertAdjacentHTML("beforeend",'<div class="yzvw"></div>');w=o.querySelector(".yzvw")}
+ const f=x.flash&&Date.now()<x.flash.end&&x.flash.left>0?x.flash:null,c=x.cpn&&Date.now()<x.cpn.end&&x.cpn.left>0?x.cpn:null,g=x.gw&&Date.now()<x.gw.end?x.gw:null,got=c&&W().cp.includes(c.c+"|"+c.v);
+ const key=JSON.stringify([f&&[f.pid,f.left],c&&[c.c,c.left,got],g&&[g.kw,g.n]]);
+ if(w.dataset.k!=key){w.dataset.k=key;w.innerHTML=(f?'<div class="yzfl"><b>⚡ VENTE FLASH</b><span>'+esc(f.n)+'</span><span><b>'+fmt(f.price)+'</b> <s>'+fmt(f.old)+'</s></span><div class="yzflb"><i style="width:'+Math.round(f.left/f.qty*100)+'%"></i></div><small>Plus que '+f.left+' · <i data-end="'+f.end+'">'+left(f.end)+'</i></small><button class="btn" data-zl="fbuy">Acheter maintenant</button></div>':'')
+  +(c?'<div class="yzcd"><b>🎟 -'+c.pct+' %</b><span>Coupon '+esc(c.v)+'<small>Reste '+c.left+' · <i data-end="'+c.end+'">'+left(c.end)+'</i></small></span><button class="btn" data-zl="cget"'+(got?' disabled':'')+'>'+(got?"Récupéré ✓":"Récupérer")+'</button></div>':'')
+  +(g?'<div class="yzgw"><b>🎁 Tirage au sort : '+esc(g.prize)+'</b><small>Écrivez « '+esc(g.kw)+' » dans le chat · '+g.n+' participant(s) · <i data-end="'+g.end+'">'+left(g.end)+'</i></small><button class="btn o" data-zl="gjoin">Participer</button></div>':'')}
+ else w.querySelectorAll("[data-end]").forEach(i=>i.textContent=left(+i.dataset.end));
+ const muted=(x.mute||[]).includes(me()),inp=document.getElementById("xlin");if(inp){inp.disabled=muted;if(muted)inp.placeholder="Vous avez été mis en sourdine par le vendeur"}
+ modFeed(x.ban||[],x.mute||[])};
+const modFeed=(ban,mute)=>{const f=document.getElementById("xlfeed");if(!f)return;f.querySelectorAll(".xlm:not(.sys):not([data-zm])").forEach(m=>{m.dataset.zm=1;const t=(m.textContent||"").toLowerCase(),n=m.querySelector("b")&&m.querySelector("b").textContent;if(mute.includes(n))m.remove();else if(ban.some(w=>w&&t.includes(w.toLowerCase())))m.innerHTML='<i style="opacity:.6">Message masqué par la modération</i>'})};
+setInterval(()=>{if(host())modFeed(H.ban,H.mute)},800);
+const WD=document.createElement("dialog");WD.className="x22d yzwin";document.body.append(WD);
+const win=(n,prize)=>{WD.innerHTML='<div style="font-size:3rem;text-align:center">🎉</div><h3 style="text-align:center">'+(n?(n==me()?"Vous avez gagné !":"Gagnant : "+esc(n)):"Tirage terminé")+'</h3><p class="x22e" style="text-align:center">'+(n?esc(prize)+(n==me()?" — le vendeur va vous contacter.":""):"Personne n’a participé cette fois.")+'</p><button class="btn" data-zl="wx" style="width:100%">Fermer</button>';try{if(!WD.open)WD.showModal()}catch(e){}if(n==me())MBF.note("Vous avez gagné le tirage au sort du live : "+prize)};
+/* « Acheter maintenant » sur le produit présenté */
+const addBuy=()=>{const p=document.getElementById("xlpin");if(!p||!view()||p.querySelector(".yzbn"))return;const btn=p.querySelector("button[data-pid]");if(btn)btn.insertAdjacentHTML("afterend",'<button type="button" class="yzbn" data-zl="buy" data-pid="'+btn.dataset.pid+'">Acheter</button>')};
+new MutationObserver(()=>{if(LV.mode)addBuy()}).observe(document.body,{childList:true,subtree:true});
+const buy=(it,price,flash)=>{const p=prod(it.id);if(p){if(flash){if(D.lvfl[p.id]==null||D.lvfl[p.id].end<Date.now())D.lvfl[p.id]={orig:D.lvfl[p.id]?D.lvfl[p.id].orig:p.p,price,end:flash.end};p.old=D.lvfl[p.id].orig;p.p=price}S.cart[p.id]=(S.cart[p.id]||0)+1;sv();if(typeof badges=="function")badges()}
+ send({t:"x-buy",id:LV.cur.id,name:me(),item:it.n,p:price,q:1,flash:!!flash});feed(p?"Ajouté au panier : "+it.n+(flash?" au prix flash "+fmt(price):""):"Demande envoyée au vendeur : "+it.n);chip(p?"Ajouté ✓ · finalisez dans le panier":"Demande envoyée")};
+/* ---------- clics ---------- */
+document.addEventListener("click",e=>{const pin=e.target.closest('[data-xl="pin"]');if(pin&&host())H.moments.push({t:Date.now()-LV.host.started,pid:+pin.dataset.pid||pin.dataset.pid});
+ const b=e.target.closest("[data-zl]");if(!b)return;const k=b.dataset.zl,v=b.dataset.v;
+ if(k=="tools"){const p=ov().querySelector(".yzlp");p.hidden=!p.hidden;if(!p.hidden)p.innerHTML=panel()}
+ else if(k=="pt"){PT=v;ov().querySelector(".yzlp").innerHTML=panel()}
+ else if(k=="fgo"){const it=items().find(x=>x.id==val("zlfp")),r=+val("zlfr"),q=Math.max(1,parseInt(val("zlfq"),10)||1);if(!it)return;H.flash={pid:it.id,n:it.n,old:it.p,price:Math.round(it.p*(1-r/100)/100)*100,qty:q,left:q,end:Date.now()+val("zlfd")*60000};LV.host.pin=it.id;feed("⚡ Vente flash lancée : "+it.n);send(state());ov().querySelector(".yzlp").innerHTML=panel();toast("Vente flash lancée")}
+ else if(k=="fstop"){H.flash=null;send(state());ov().querySelector(".yzlp").innerHTML=panel()}
+ else if(k=="cgo"){const c="LIVE"+Math.random().toString(36).slice(2,6).toUpperCase(),pct=+val("zlcr"),q=Math.max(1,parseInt(val("zlcq"),10)||1),v2=LV.host.shop;D.promos=D.promos||[];D.promos.push({c,pct,v:v2,on:1,lv:1});sv();H.cpn={c,pct,v:v2,qty:q,left:q,end:Date.now()+val("zlcd")*60000};feed("🎟 Coupon -"+pct+" % lâché : "+c);send(state());ov().querySelector(".yzlp").innerHTML=panel()}
+ else if(k=="cstop"){H.cpn=null;send(state());ov().querySelector(".yzlp").innerHTML=panel()}
+ else if(k=="ggo"){const prize=val("zlgp").trim(),kw=val("zlgk").trim()||"JE PARTICIPE";if(!prize)return toast("Indiquez le lot à gagner");H.gw={prize,kw,end:Date.now()+val("zlgd")*60000};H.gwp=new Set();feed("🎁 Tirage au sort : écrivez « "+kw+" » pour gagner "+prize);send(state());ov().querySelector(".yzlp").innerHTML=panel()}
+ else if(k=="gdraw"){draw();ov().querySelector(".yzlp").innerHTML=panel()}
+ else if(k=="bsave"){H.ban=val("zlban").split(",").map(s=>s.trim()).filter(Boolean);D.lvban=H.ban;sv();send(state());toast("Modération enregistrée")}
+ else if(k=="mute"){const n=val("zlmu").trim();if(n&&!H.mute.includes(n))H.mute.push(n);send(state());ov().querySelector(".yzlp").innerHTML=panel()}
+ else if(k=="unmute"){H.mute=H.mute.filter(x=>x!=v);send(state());ov().querySelector(".yzlp").innerHTML=panel()}
+ else if(k=="fbuy"){const f=LV.cur.x&&LV.cur.x.flash;if(!f||Date.now()>f.end||f.left<=0)return toast("Vente flash terminée");buy({id:f.pid,n:f.n},f.price,f)}
+ else if(k=="buy"){const it=(LV.cur.items||[]).find(x=>x.id==b.dataset.pid);if(!it)return;if(b.dataset.done){const c=document.querySelector('#xlv [data-xl="close"]');if(c)c.click();setTimeout(()=>go("panier"),50);return}buy(it,it.p);b.dataset.done=1;b.textContent="Panier ›"}
+ else if(k=="cget"){if(!D.user)return toast("Connectez-vous pour récupérer le coupon");const c=LV.cur.x.cpn;D.promos=D.promos||[];if(!D.promos.some(p=>p.c==c.c))D.promos.push({c:c.c,pct:c.pct,v:c.v,on:1,lv:1});if(!W().cp.includes(c.c+"|"+c.v))W().cp.push(c.c+"|"+c.v);sv();send({t:"x-cpget",id:LV.cur.id,name:me()});toast("Coupon "+c.c+" récupéré : utilisable au panier");paintView()}
+ else if(k=="gjoin"){const g=LV.cur.x.gw,i=document.getElementById("xlin");if(!g||!i)return;i.value=g.kw;const s=document.querySelector('[data-xl="send"]');if(s)s.click();b.textContent="Participation envoyée ✓";b.disabled=true}
+ else if(k=="wx")WD.close()},true);
+/* ---------- Rediffusions (IndexedDB) ---------- */
+const db=()=>new Promise((res,rej)=>{const r=indexedDB.open("mbf-replays",1);r.onupgradeneeded=()=>r.result.createObjectStore("r",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const put=o=>db().then(d=>new Promise(r=>{const t=d.transaction("r","readwrite");t.objectStore("r").put(o);t.oncomplete=r}));
+const all=()=>db().then(d=>new Promise(r=>{const q=d.transaction("r").objectStore("r").getAll();q.onsuccess=()=>r(q.result||[])})).catch(()=>[]);
+const del=id=>db().then(d=>new Promise(r=>{const t=d.transaction("r","readwrite");t.objectStore("r").delete(id);t.oncomplete=r}));
+let lastHost=null,saved={};setInterval(()=>{if(host())lastHost={l:LV.host,mom:H.moments.slice()}},1000);
+new MutationObserver(()=>{const a=document.getElementById("xldl");if(!a||!lastHost||saved[lastHost.l.id])return;const L=lastHost.l;saved[L.id]=1;
+ fetch(a.href).then(r=>r.blob()).then(blob=>put({id:L.id,title:L.title,shop:L.shop,by:L.by,items:L.items,moments:lastHost.mom,dur:(L.ended||Date.now())-L.started,ts:L.started,peak:L.peak,likes:L.likes,blob})).then(()=>{a.insertAdjacentHTML("beforebegin",'<p class="x22e" style="color:#fff">✓ Rediffusion enregistrée : elle apparaît dans l’onglet « Rediffusions ».</p>')}).catch(()=>{})}).observe(document.body,{childList:true,subtree:true});
+let RON=false;
+const rcard=r=>'<article class="xlc"><div class="xlci"><img src="'+(r.items&&r.items[0]?(r.items[0].img||(prod(r.items[0].id)?A("assets/produits/"+prod(r.items[0].id).i+".webp"):"")):"")+'" alt=""><span class="xlbadge off">▶ Rediffusion</span><span class="xlvw">'+Math.max(1,Math.round(r.dur/60000))+' min</span></div><div class="xlcb2"><b>'+esc(r.title||"Live")+'</b><small>'+esc(r.shop||"")+' · '+new Date(r.ts).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+' · '+(r.items||[]).length+' produit(s)</small><button type="button" class="btn" data-zr="play" data-v="'+r.id+'">▶ Regarder</button></div></article>';
+const replays=()=>{const g=app.querySelector(".xlpg .xlg");if(!g)return;all().then(l=>{if(!RON)return;l.sort((a,b)=>b.ts-a.ts);g.innerHTML=l.length?l.map(rcard).join(""):'<div class="xaem">Aucune rediffusion pour le moment. Les lives terminés sur cet appareil apparaîtront ici.</div>'})};
+const tab=()=>{const t=app.querySelector(".xlpg .xac");if(!t||t.querySelector("[data-zr=tab]"))return;t.insertAdjacentHTML("beforeend",'<button type="button" data-zr="tab" class="'+(RON?"xon":"")+'">Rediffusions</button>');if(RON){t.querySelectorAll("[data-xl=tab]").forEach(x=>x.classList.remove("xon"));replays()}};
+new MutationObserver(()=>{if(S.view=="lives")tab()}).observe(app,{childList:true,subtree:true});
+const RD=document.createElement("dialog");RD.className="x22d yzrd";document.body.append(RD);RD.addEventListener("close",()=>{const v=RD.querySelector("video");if(v){v.pause();URL.revokeObjectURL(v.src)}});
+const mm=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+document.addEventListener("click",e=>{if(e.target.closest("[data-xl=tab]"))RON=false;const b=e.target.closest("[data-zr]");if(!b)return;const k=b.dataset.zr;
+ if(k=="tab"){RON=true;b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("xon",x==b));replays()}
+ else if(k=="play"){all().then(l=>{const r=l.find(x=>x.id==b.dataset.v);if(!r)return;const u=URL.createObjectURL(r.blob),own=D.user&&MBF.shop()==r.shop;
+  RD.innerHTML='<div class="yzrp"><video src="'+u+'" controls playsinline autoplay></video><div class="yzrs"><h3>'+esc(r.title||"Live")+'</h3><small class="x22e">'+esc(r.shop)+' · '+(r.peak||0)+' spectateurs max · ❤ '+(r.likes||0)+'</small><b>Produits présentés</b>'+(r.items||[]).map(it=>{const m=(r.moments||[]).find(x=>x.pid==it.id),p=prod(it.id);return '<div class="yzri2"><img src="'+(it.img||(p?A("assets/produits/"+p.i+".webp"):""))+'" alt=""><span><b>'+esc(it.n)+'</b><small>'+fmt(it.p)+'</small></span>'+(m?'<button class="btn o" data-zr="seek" data-v="'+Math.floor(m.t/1000)+'">▶ '+mm(m.t)+'</button>':'')+(p?'<button class="btn" data-zr="cart" data-v="'+p.id+'">'+ico("cart",14)+'</button>':'')+'</div>'}).join("")+'<div class="x22row">'+(own?'<button class="btn o" data-zr="del" data-v="'+r.id+'">Supprimer</button>':'<span></span>')+'<button class="btn o" data-zr="x">Fermer</button></div></div></div>';RD.showModal()})}
+ else if(k=="seek"){const v=RD.querySelector("video");if(v){v.currentTime=+b.dataset.v;v.play().catch(()=>{})}}
+ else if(k=="cart"){S.cart[b.dataset.v]=(S.cart[b.dataset.v]||0)+1;sv();if(typeof badges=="function")badges();toast("Ajouté au panier")}
+ else if(k=="del"){if(!confirm("Supprimer cette rediffusion ?"))return;del(+b.dataset.v).then(()=>{RD.close();replays()})}
+ else if(k=="x")RD.close()});
 }
 })();

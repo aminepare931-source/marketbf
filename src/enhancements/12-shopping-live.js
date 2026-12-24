@@ -132,7 +132,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-xl]");if(!
  else if(k=="watch")lvWatch(+b.dataset.id);
  else if(k=="rem"){const id=+b.dataset.id,i=D.lvRem.indexOf(id);i<0?D.lvRem.push(id):D.lvRem.splice(i,1);MBF.sv();lvRefreshList()}
  else if(k=="delsch"){D.lives=D.lives.filter(l=>l.id!=+b.dataset.id);MBF.sv();lvRefreshList()}
- else if(k=="stop"){if(b.dataset.c){lvStop()}else{b.dataset.c=1;b.textContent="Terminer ?";setTimeout(()=>{b.dataset.c="";b.textContent="✕"},3000)}}
+ else if(k=="stop"){if(b.dataset.cf){lvStop()}else{b.dataset.cf=1;b.textContent="Terminer ?";setTimeout(()=>{b.dataset.cf="";b.textContent="✕"},3000)}}
  else if(k=="pin"){LV.host.pin=+b.dataset.pid;document.querySelectorAll("#xltray [data-xl=pin]").forEach(x=>x.classList.toggle("xon",x==b));lvPin();lvSend({t:"pin",id:LV.host.id,pid:LV.host.pin});lvBeat()}
  else if(k=="want"){const it=lvItems().find(x=>x.id==b.dataset.pid);if(!it)return;lvSend({t:"want",id:LV.cur.id,name:lvMe(),item:it.n+" ("+fmt(it.p)+")"});lvFeed("","Votre demande est envoyée au vendeur : "+it.n,1);b.textContent="Demande envoyée ✓";setTimeout(()=>b.textContent="Je le veux",2500)}
  else if(k=="addp")lvAddOpen()
