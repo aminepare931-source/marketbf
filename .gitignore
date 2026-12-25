@@ -5,4 +5,10 @@ next-env.d.ts
 *.tsbuildinfo
 .DS_Store
 .vercel/
+.uploads/
 *.log
+
+# secrets / env (ne jamais commiter)
+.env
+.env.*
+!.env.example
