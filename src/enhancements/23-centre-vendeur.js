@@ -110,4 +110,5 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-zv]");if(!
  else if(k=="cx")CD.close();
  else if(k=="cok"||k=="cleave"){const l=D.camp[sh()]=(D.camp[sh()]||[]).filter(x=>x.cid!=v);if(k=="cok"){const pids=[...CD.querySelectorAll(".yzcpk:checked")].map(c=>+c.value||c.value);if(pids.length){l.push({cid:v,pct:+val("zcp"),pids});toast("Inscription enregistrée")}}else toast("Désinscription enregistrée");sv();applyC();CD.close();rr()}
  else if(k=="cart"){S.cart[v]=(S.cart[v]||0)+1;sv();if(typeof badges=="function")badges();toast("Ajouté au panier")}});
+window.MBF.camps={CAMPS,cst,applyC};
 }

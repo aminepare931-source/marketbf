@@ -358,7 +358,7 @@ const lvCount=()=>Object.values(LV.pcs).filter(pc=>pc.connectionState=="connecte
 const IC=(p,s)=>'<svg class="i" width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const LI=(n,s)=>({cam:IC('<rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l6-3v10l-6-3z"/>',s),flip:IC('<path d="M4 8a8 8 0 0 1 14-2M20 4v4h-4M20 16a8 8 0 0 1-14 2M4 20v-4h4"/>',s),mic:IC('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',s),bag:IC('<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',s),smile:IC('<circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',s)})[n];
 /* --- messages entre onglets --- */
-const lvRefresh=()=>{if(S.view=="lives"&&!LV.mode)lvRefreshList();lvBadges()};
+const lvRefresh=()=>{if(S.view=="lives"&&!LV.mode)lvRefreshList();if(S.view=="home"&&typeof lvHomeSec=="function"){const h=app.querySelector(":scope>.xlhome");if(h)h.outerHTML=lvHomeSec()}lvBadges()};
 if(LVC)LVC.onmessage=async e=>{const m=e.data||{};
  if(m.t=="hb"){if(m.ended){delete LV.remote[m.id]}else LV.remote[m.id]=Object.assign({},m,{hb:Date.now()});if(LV.mode=="view"&&LV.cur&&LV.cur.id==m.id&&!m.ended){const keep=LV.cur.items;LV.cur=Object.assign(LV.cur,m);LV.cur.items=(m.items||[]).map(x=>{const o=keep&&keep.find(y=>y.id==x.id);return o&&o.img?Object.assign({},x,{img:o.img}):x});lvViewMeta()}lvRefresh();return}
  if(m.id!=(LV.cur&&LV.cur.id))return;
@@ -455,8 +455,10 @@ const lvCard=(l,k)=>{const p=((l.items||[])[0]),dt=l.ts?new Date(l.ts).toLocaleS
  return '<article class="xlc"><div class="xlci">'+('<img '+lvCover(l)+' alt="">')+(k=="live"?'<span class="xlbadge"><u class="xleq"><i></i><i></i><i></i></u> LIVE</span><span class="xlvw">👁 '+(l.viewers||0)+'</span>':k=="soon"?'<span class="xlbadge soon">'+dt+'</span>':'<span class="xlbadge off">Terminé</span>')+'</div><div class="xlcb2"><b>'+esc(l.title)+'</b>'+((l.cats||[]).length?'<div class="xlinfo2">'+lvInfo(l)+'</div>':"")+'<small>'+esc(l.shop)+(k=="end"?" · "+(l.peak||0)+" spectateurs max · ❤ "+(l.likes||0):"")+'</small>'+(k=="live"?'<button type="button" class="btn" data-xl="watch" data-id="'+l.id+'">Regarder</button>':k=="soon"?(l.by==lvMe()&&l.shop==lvShop()?'<button type="button" class="btn o" data-xl="delsch" data-id="'+l.id+'">Annuler</button>':'<button type="button" class="btn '+(D.lvRem.includes(l.id)?"":"o")+'" data-xl="rem" data-id="'+l.id+'">'+(D.lvRem.includes(l.id)?"Rappel activé ✓":"Me rappeler")+'</button>'):"")+'</div></article>'};
 const lvList=()=>{const live=lvAlive(),soon=D.lives.filter(l=>l.st=="scheduled"&&l.ts>Date.now()-36e5).sort((a,b)=>a.ts-b.ts),end=D.lives.filter(l=>l.st=="ended");
  const sel=D.user&&D.user.role&&D.user.role!=="Acheteur",k=LTAB,l=k=="live"?live:k=="soon"?soon:end;
- return'<div class="xlpg"><div class="xlh"><h1>'+lvLogo+'</h1>'+(sel?'<button type="button" class="btn" data-xl="setup">'+LI("cam",18)+' Lancer mon direct</button>':"")+'</div><div class="xac">'+[["live","En direct",live.length],["soon","À venir",soon.length],["end","Terminés",end.length]].map(([a,b,n])=>'<button type="button" data-xl="tab" data-v="'+a+'" class="'+(LTAB==a?"xon":"")+'">'+b+' <i>'+n+'</i></button>').join("")+'</div><div class="xlg">'+(l.length?l.map(x=>lvCard(x,k)).join(""):'<div class="xaem">'+(k=="live"?"Aucun "+LVL+" pour le moment."+(sel?" Lancez le vôtre !":""):k=="soon"?"Aucun live programmé.":"Aucun live terminé.")+'</div>')+'</div></div>'};
+ return'<div class="xlpg"><div class="xlh"><h1>'+lvLogo+'</h1><button type="button" class="btn xlgo" data-xl="setup">'+LI("cam",18)+' Lancer un live</button></div>'+(live.length?'':lvHow)+'<div class="xac">'+[["live","En direct",live.length],["soon","À venir",soon.length],["end","Terminés",end.length]].map(([a,b,n])=>'<button type="button" data-xl="tab" data-v="'+a+'" class="'+(LTAB==a?"xon":"")+'">'+b+' <i>'+n+'</i></button>').join("")+'</div><div class="xlg">'+(l.length?l.map(x=>lvCard(x,k)).join(""):'<div class="xaem">'+(k=="live"?"Aucun "+LVL+" pour le moment."+" Lancez le vôtre !":k=="soon"?"Aucun live programmé.":"Aucun live terminé.")+'</div>')+'</div></div>'};
 V.lives=()=>lvList();
+const lvBecome=()=>lvOv('<div class="xlsetup"><button type="button" class="xlx dark" data-xl="close" aria-label="Fermer">✕</button><h2>Ouvrez votre boutique pour passer en direct</h2><p class="xlsub2">Votre compte est un compte acheteur. Donnez simplement un nom à votre boutique : vous pourrez lancer votre live tout de suite, et publier des produits plus tard.</p><label class="fl">Nom de la boutique<input class="fi" id="xlbn" maxlength="40" value="'+esc(D.user&&D.user.nom||"")+'"></label><div class="xlerr" id="xlberr"></div><button type="button" class="btn go" data-xl="become">Continuer vers le live</button></div>');
+const lvHow='<div class="xlhow"><b>Comment lancer un live ?</b><ol><li><i>1</i><span><b>Connectez-vous</b><small>Avec votre compte, ou créez-le en 1 minute.</small></span></li><li><i>2</i><span><b>Décrivez votre live</b><small>Titre, ce que vous vendez, vos prix et les produits à présenter.</small></span></li><li><i>3</i><span><b>Autorisez la caméra</b><small>Votre téléphone ou PC filme, les clients commentent et achètent pendant le direct.</small></span></li></ol><button type="button" class="btn" data-xl="setup">'+LI("cam",18)+' Lancer un live maintenant</button></div>';
 const lvRefreshList=()=>{const w=app.querySelector(".xlpg");if(w)w.outerHTML=lvList()};
 /* --- animation LIVE sur les produits d'un vendeur en direct --- */
 const lvBadges=()=>{if(!app)return;const al=lvAlive(),by={};al.forEach(l=>by[l.shop]=l);
@@ -464,13 +466,21 @@ const lvBadges=()=>{if(!app)return;const al=lvAlive(),by={};al.forEach(l=>by[l.s
  app.querySelectorAll("[data-p]").forEach(el=>{const p=lvProd(el.dataset.p);if(!p||!by[p.v])return;const host=el.classList.contains("card")?el.firstElementChild:el;if(!host||host.querySelector(".xlbg"))return;if(getComputedStyle(host).position=="static")host.style.position="relative";host.insertAdjacentHTML("beforeend",'<span class="xlbg" data-xl="watch" data-id="'+by[p.v].id+'" data-shop="'+esc(p.v)+'" role="button" aria-label="Voir le live de '+esc(p.v)+'"><u class="xleq"><i></i><i></i><i></i></u>LIVE</span>')});
  const sh=app.querySelector("[data-x=shop]"),pp=app.querySelector(".pp");if(S.view=="produit"&&pp&&sh&&by[sh.dataset.v]&&!app.querySelector(":scope>.xlbn,.pp .xlbn"))pp.insertAdjacentHTML("afterbegin",'<button type="button" class="xlbn" data-xl="watch" data-id="'+by[sh.dataset.v].id+'"><u class="xleq"><i></i><i></i><i></i></u><span><b>'+esc(sh.dataset.v)+' est en direct</b><small>Rejoindre le '+LVL+' · '+esc(by[sh.dataset.v].title||"")+'</small></span>'+I("chevr",16)+'</button>')};
 document.addEventListener("click",e=>{const g=e.target.closest(".xlbg");if(g){e.stopImmediatePropagation();e.preventDefault();lvWatch(+g.dataset.id)}},true);
-const lvx=()=>{lvBadges();if(S.view=="home"&&!app.querySelector(":scope>.xlvs")){const a=app.querySelector(":scope>.amh")||app.querySelector(":scope>.trust");if(a){const n=lvAlive().length;a.insertAdjacentHTML("afterend",'<button type="button" class="xlvs" data-go="lives"><span>'+LI("cam",26)+'</span><div><b>'+lvLogo+'</b><small>'+(n?n+" en direct maintenant":"Achetez et vendez en direct")+'</small></div>'+(n?'<i class="xlbadge"><u class="xleq"><i></i><i></i><i></i></u> '+n+'</i>':"")+I("chevr",18)+'</button>')}}
+const lvHomeSec=()=>{const live=lvAlive(),soon=D.lives.filter(l=>l.st=="scheduled"&&l.ts>Date.now()).sort((a,b)=>a.ts-b.ts).slice(0,6);
+ return '<section class="xlhome"><div class="xhhead"><b>'+lvLogo+'</b>'+(live.length?'<i class="xlbadge"><u class="xleq"><i></i><i></i><i></i></u> '+live.length+' en direct</i>':'')+'<a data-go="lives">Tout voir ›</a></div><div class="xhrow">'
+ +'<button type="button" class="xhgo" data-xl="setup"><span>'+LI("cam",30)+'</span><b>Lancer mon live</b><small>Vendez en vidéo, en direct</small></button>'
+ +live.map(l=>'<button type="button" class="xhcard" data-xl="watch" data-id="'+l.id+'"><img '+lvCover(l)+' alt=""><span class="xlbadge"><u class="xleq"><i></i><i></i><i></i></u> LIVE</span><span class="xlvw">👁 '+(l.viewers||0)+'</span><div><b>'+esc(l.title||"")+'</b><small>'+esc(l.shop||"")+'</small></div></button>').join("")
+ +soon.map(l=>'<button type="button" class="xhcard soon" data-go="lives"><img '+lvCover(l)+' alt=""><span class="xlbadge soon">'+new Date(l.ts).toLocaleString("fr-FR",{weekday:"short",hour:"2-digit",minute:"2-digit"})+'</span><div><b>'+esc(l.title||"")+'</b><small>'+esc(l.shop||"")+'</small></div></button>').join("")
+ +(live.length||soon.length?'':'<div class="xhempty"><b>Aucun live en cours</b><small>Les vendeurs présentent leurs produits en vidéo : posez vos questions et achetez pendant le direct.</small></div>')+'</div></section>'};
+const lvx=()=>{lvBadges();if(S.view=="home"&&!app.querySelector(":scope>.xlhome")){const a=app.querySelector(":scope>.amh")||app.querySelector(":scope>.trust");if(a)a.insertAdjacentHTML("afterend",lvHomeSec())}
+ if(S.view=="lives"&&LV.auto&&D.user&&!LV.mode){LV.auto=0;setTimeout(()=>{if(!D.user.role||D.user.role=="Acheteur")lvBecome();else lvSetup()},150)}
  const sd=document.getElementById("side");if(sd&&!sd.querySelector('[data-go=lives]')){const b=sd.querySelector('[data-go=boutiques]');if(b)b.insertAdjacentHTML("afterend",'<button type="button" class="si" data-go="lives">'+LI("cam",20)+'<span>Shopping en direct</span></button>')}
  const de=app.querySelector(".xde");if(S.view=="tableau"&&de&&!de.querySelector(".xlvb"))de.insertAdjacentHTML("beforeend",'<button type="button" class="btn xlvb" data-xl="setup">'+LI("cam",18)+' Lancer mon direct</button>')};
 setInterval(()=>{if(app)lvBadges()},4000);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-xl]");if(!b)return;const k=b.dataset.xl;
  if(k=="tab"){LTAB=b.dataset.v;lvRefreshList()}
- else if(k=="setup"){if(!D.user)return gov("connexion");lvSetup()}
+ else if(k=="setup"){if(!D.user){S.next="lives";LV.auto=1;toast("Connectez-vous ou créez un compte pour lancer votre live");return gov("connexion")}if(!D.user.role||D.user.role=="Acheteur")return lvBecome();lvSetup()}
+ else if(k=="become"){const n=(val("xlbn")||"").trim();if(n.length<2){const er=document.getElementById("xlberr");if(er)er.textContent="Donnez un nom à votre boutique (2 caractères minimum).";return}D.user.role="Vendeur";D.user.boutique=n;if(D.user.key&&D.acct&&D.acct[D.user.key])Object.assign(D.acct[D.user.key],{role:"Vendeur",boutique:n});MBF.sv();toast("Votre boutique « "+n+" » est prête");lvSetup()}
  else if(k=="close")lvClose();
  else if(k=="tp")b.classList.toggle("xon");
  else if(k=="when"){document.querySelectorAll("[data-xl=when]").forEach(c=>c.classList.toggle("xon",c==b));document.getElementById("xlwl").hidden=b.dataset.v!="later";document.querySelector("[data-xl=go]").textContent=b.dataset.v=="later"?"Programmer le live":"Démarrer le direct"}
@@ -1441,6 +1451,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-zv]");if(!
  else if(k=="cx")CD.close();
  else if(k=="cok"||k=="cleave"){const l=D.camp[sh()]=(D.camp[sh()]||[]).filter(x=>x.cid!=v);if(k=="cok"){const pids=[...CD.querySelectorAll(".yzcpk:checked")].map(c=>+c.value||c.value);if(pids.length){l.push({cid:v,pct:+val("zcp"),pids});toast("Inscription enregistrée")}}else toast("Désinscription enregistrée");sv();applyC();CD.close();rr()}
  else if(k=="cart"){S.cart[v]=(S.cart[v]||0)+1;sv();if(typeof badges=="function")badges();toast("Ajouté au panier")}});
+window.MBF.camps={CAMPS,cst,applyC};
 }
 
 /* ---- 24-live-pro.js ---- */
@@ -1558,5 +1569,42 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-xl=tab]"))RON=f
  else if(k=="cart"){S.cart[b.dataset.v]=(S.cart[b.dataset.v]||0)+1;sv();if(typeof badges=="function")badges();toast("Ajouté au panier")}
  else if(k=="del"){if(!confirm("Supprimer cette rediffusion ?"))return;del(+b.dataset.v).then(()=>{RD.close();replays()})}
  else if(k=="x")RD.close()});
+}
+
+/* ---- 25-accueil-pro.js ---- */
+// Accueil façon grandes plateformes (AliExpress, Jumia, Temu, TikTok Shop) — décembre 2026.
+// Ajoute sous la bannière : raccourcis ronds, ventes flash avec compte à rebours (campagnes en cours),
+// coupons à récupérer, petits prix par tranche, boutiques à la une. Les blocs « Live » sont dans 12-shopping-live.js.
+{
+const HCP=()=>(D.promos||[]).filter(x=>x.on);
+const hW=()=>{const w=D.wal=D.wal||{};w.cp=w.cp||[];w.used=w.used||[];return w};
+const SC=[["flash","flame","Ventes flash","#dc2626"],["lives","play","En direct","#e11d48"],["coupons","wallet","Coupons","#ea580c"],["bonsplans","star","Bons plans","#ca8a04"],["rayons","grid","Catégories","#2563eb"],["boutiques","store","Boutiques","#0d9488"],["petits","sparkles","Petits prix","#7c3aed"],["affiliation","users","Gagner de l’argent","#15803d"],["commandes","package","Mes commandes","#475569"]];
+const shortcuts=()=>'<section class="hp-sc">'+SC.map(([k,i,t,c])=>'<button type="button" '+(k=="flash"||k=="petits"?'data-hp="'+k+'"':'data-go="'+k+'"')+' style="--c:'+c+'"><span>'+I(i,22)+'</span>'+t+'</button>').join("")+'</section>';
+const pad=n=>String(n).padStart(2,"0");
+const cdTxt=t=>{let s=Math.max(0,Math.floor((t-Date.now())/1000));const d=Math.floor(s/86400);s%=86400;return(d?'<i>'+d+'j</i>':'')+'<i>'+pad(Math.floor(s/3600))+'</i>:<i>'+pad(Math.floor(s%3600/60))+'</i>:<i>'+pad(s%60)+'</i>'};
+const flash=()=>{const cm=window.MBF.camps,cur=cm?cm.CAMPS().filter(c=>cm.cst(c)=="En cours"):[],l=P.filter(p=>p.old&&p.old>p.p).sort((a,b)=>(1-a.p/a.old)-(1-b.p/b.old)).reverse();
+ if(!cur.length&&!l.length)return"";const c=cur[0],end=c?c.to:Date.now()+864e5;
+ return '<section class="hp-fl" id="hpfl"><div class="hp-flh"><b>'+I("flame",18)+' Ventes flash</b>'+(c?'<small>'+esc(c.n)+'</small>':'')+'<span class="hp-cd">Se termine dans <span data-cd="'+end+'">'+cdTxt(end)+'</span></span><a data-go="bonsplans">Tout voir ›</a></div>'
+ +(l.length?'<div class="hp-flr">'+l.slice(0,12).map(p=>{const d=Math.round((1-p.p/p.old)*100);return '<div class="hp-flc" data-p="'+p.id+'"><div class="hp-im"><img '+IMG("assets/produits/"+p.i+".webp")+' alt=""><em>-'+d+'%</em></div><b>'+fmt(p.p)+'</b><s>'+fmt(p.old)+'</s>'+(p.stock!=null?'<div class="hp-bar"><i style="width:'+Math.max(8,Math.min(100,100-p.stock*5))+'%"></i></div><small>'+(p.stock>0?'Plus que '+p.stock:'Épuisé')+'</small>':'<small>'+esc(p.v)+'</small>')+'</div>'}).join("")+'</div>'
+ :'<div class="hp-fle"><span>Les vendeurs inscrivent leurs produits à « '+esc(c.n)+' » : les prix baissés apparaîtront ici.</span>'+(D.user&&D.user.role&&D.user.role!="Acheteur"?'<button class="btn" data-go="campagnes">Inscrire mes produits</button>':'')+'</div>')+'</section>'};
+const coupons=()=>{const a=HCP();if(!a.length)return"";const w=hW();
+ return '<section class="hp-cp"><div class="hp-h"><b>'+I("wallet",18)+' Coupons à récupérer</b><a data-go="coupons">Tout voir ›</a></div><div class="hp-cpr">'+a.slice(0,10).map(c=>{const k=c.c+"|"+c.v,got=w.cp.includes(k);return '<div class="hp-cpc"><div><b>-'+c.pct+'%</b><small>'+esc(c.v)+'</small></div>'+(got?'<span>Récupéré ✓</span>':'<button type="button" data-zb="getcp" data-v="'+esc(k)+'">Récupérer</button>')+'</div>'}).join("")+'</div></section>'};
+const TR=[["Moins de 15 000 F",0,15000],["15 000 – 100 000 F",15000,100000],["Plus de 100 000 F",100000,1e12]];let HT=0;
+const petits=()=>{const[t,a,b]=TR[HT],l=P.filter(p=>p.p>=a&&p.p<b).sort((x,y)=>x.p-y.p);
+ return '<section class="hp-px" id="hppx"><div class="hp-h"><b>'+I("sparkles",18)+' Petits prix</b></div><div class="hp-tabs">'+TR.map((x,i)=>'<button type="button" data-hp="tr" data-v="'+i+'" class="'+(i==HT?"on":"")+'">'+x[0]+'</button>').join("")+'</div>'
+ +(l.length?'<div class="hp-flr">'+l.slice(0,12).map(p=>'<div class="hp-flc" data-p="'+p.id+'"><div class="hp-im"><img '+IMG("assets/produits/"+p.i+".webp")+' alt=""></div><b>'+fmt(p.p)+'</b><small>'+esc(p.n)+'</small></div>').join("")+'</div>':'<p class="hp-e">Aucun produit dans cette tranche pour le moment.</p>')+'</section>'};
+const shops=()=>{const m={};P.forEach(p=>{(m[p.v]=m[p.v]||[]).push(p)});const l=Object.entries(m).map(([n,ps])=>({n,ps,c:ps[0].c,s:ps.reduce((a,p)=>a+(+p.s||0),0)/ps.length})).sort((a,b)=>b.s-a.s||b.ps.length-a.ps.length).slice(0,8);if(!l.length)return"";
+ return '<section class="hp-sh"><div class="hp-h"><b>'+I("store",18)+' Boutiques à la une</b><a data-go="boutiques">Tout voir ›</a></div><div class="hp-shr">'+l.map(v=>'<div class="hp-shc" data-x="shop" data-v="'+esc(v.n)+'"><div class="hp-shh"><span>'+esc(v.n.slice(0,1))+'</span><div><b>'+esc(v.n)+'</b><small>'+I("star",11)+' '+v.s.toFixed(1)+' · '+esc(v.c||"")+'</small></div></div><div class="hp-shp">'+v.ps.slice(0,3).map(p=>'<img '+IMG("assets/produits/"+p.i+".webp")+' alt="">').join("")+'</div><small class="hp-shn">'+v.ps.length+' produit'+(v.ps.length>1?"s":"")+'</small></div>').join("")+'</div></section>'};
+const deco=()=>{if(S.view!="home")return;const hb=app.querySelector(":scope>.hb");if(!hb)return;
+ if(!app.querySelector(":scope>.hp-sc"))hb.insertAdjacentHTML("afterend",shortcuts());
+ const tr=app.querySelector(":scope>.trust");if(tr&&!app.querySelector(":scope>.hp-fl")&&!app.querySelector(":scope>.hp-flx")){const h=flash();tr.insertAdjacentHTML("afterend",h||'<i class="hp-flx" hidden></i>')}
+ const lv=app.querySelector(":scope>.xlhome");if(lv&&!app.querySelector(":scope>.hp-cp")&&!app.querySelector(":scope>.hp-cpx")){lv.insertAdjacentHTML("afterend",coupons()||'<i class="hp-cpx" hidden></i>')}
+ const nv=[...app.querySelectorAll(":scope>h2")].find(h=>/Nouveautés|Tendances/.test(h.textContent));if(nv&&!app.querySelector(":scope>.hp-px"))nv.insertAdjacentHTML("beforebegin",petits()+shops())};
+let q=0;const sch=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;deco()})};new MutationObserver(sch).observe(app,{childList:true});
+const r25=render;render=function(){r25();sch()};sch();
+setInterval(()=>{document.querySelectorAll("[data-cd]").forEach(e=>{e.innerHTML=cdTxt(+e.dataset.cd)})},1000);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hp]");if(!b)return;const k=b.dataset.hp;
+ if(k=="tr"){HT=+b.dataset.v;const s=document.getElementById("hppx");if(s)s.outerHTML=petits()}
+ else if(k=="flash"||k=="petits"){const go=()=>{const el=document.getElementById(k=="flash"?"hpfl":"hppx");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});else if(k=="flash")gov("bonsplans")};if(S.view!="home"){gov("home");setTimeout(go,300)}else go()}});
 }
 })();
