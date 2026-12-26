@@ -1,4 +1,5 @@
 import { ApiError } from "./errors";
+import { classifyDbError } from "./diagnostics";
 
 export function json(data: unknown, status = 200) {
   return Response.json(data, { status });
@@ -7,6 +8,12 @@ export function json(data: unknown, status = 200) {
 export function handleError(err: unknown) {
   if (err instanceof ApiError) {
     return Response.json({ error: err.message, code: err.code }, { status: err.status });
+  }
+  // Base absente ou injoignable : 503 avec un message clair (jamais l'URL, l'hôte ni le mot de passe).
+  const db = classifyDbError(err);
+  if (db) {
+    console.error("[api] base de données :", db.code);
+    return Response.json({ error: db.message, code: db.code, hint: "Voir /diagnostic" }, { status: 503 });
   }
   console.error("[api]", err);
   return Response.json({ error: "Erreur interne du serveur", code: "internal" }, { status: 500 });

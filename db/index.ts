@@ -11,8 +11,15 @@ const globalForDb = globalThis as unknown as { pool?: Pool; db?: DB };
 function getDb(): DB {
   if (globalForDb.db) return globalForDb.db;
   const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) throw new Error("DATABASE_URL manquant");
-  const pool = globalForDb.pool ?? new Pool({ connectionString, max: 10 });
+  if (!connectionString) throw Object.assign(new Error("DATABASE_URL manquant"), { code: "DB_URL_MISSING" });
+  let ok = false;
+  try {
+    ok = /^postgres(ql)?:$/.test(new URL(connectionString).protocol);
+  } catch {
+    /* adresse illisible */
+  }
+  if (!ok) throw Object.assign(new Error("DATABASE_URL invalide"), { code: "DB_URL_INVALID" });
+  const pool = globalForDb.pool ?? new Pool({ connectionString, max: 10, connectionTimeoutMillis: 5000 });
   globalForDb.pool = pool;
   globalForDb.db = drizzle(pool, { schema });
   return globalForDb.db;
