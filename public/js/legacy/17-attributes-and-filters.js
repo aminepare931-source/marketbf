@@ -82,5 +82,6 @@ const p0=V.produit;V.produit=()=>{let h=p0();const p=prod(S.rid);if(!p)return h;
  const rows=[["Modèle",esc(p.n)],["État",p.t=="Occasion"?"Occasion":"Neuf, emballage d’origine"],["Vendeur",esc(p.v)],["Ville",p.c],...Object.entries(p.a).filter(([,v])=>v).map(([k,v])=>[k,esc(v)]),["Livraison","Sous 2 jours"]];
  const blk=`<h2>Description</h2><p style="color:var(--tx);line-height:1.7;max-width:70ch">${p.d?esc(p.d):esc(desc(p))}</p><h2>Détails du produit <small style="color:var(--mut);font-size:.8rem;font-weight:500">${rows.length} caractéristiques</small></h2><div class="dt">${rows.map(([a,b])=>`<div><span>${a}</span><b style="font-weight:400">${b}</b></div>`).join("")}</div><div class="lnk">`;
  return h.replace(/<h2>Détails du produit<\/h2><div class="dt">[\s\S]*?<\/div><div class="lnk">/,blk)};
+MBF.AF=AF;MBF.srt=srt;MBF.enrich=enrich;
 const r0=render;render=function(){P.forEach(enrich);r0()};render();
 })();
