@@ -308,6 +308,15 @@ body.vitrine-menu-open .menu-backdrop {
   justify-content: flex-start;
   padding: 8px var(--header-x) var(--hero-gap);
   min-height: 0;
+  /* neutralise les fuites de base.css sur cet élément : le « carton » .hero
+     (fond blanc, bordure, radius, overflow) et la contrainte du sélecteur main
+     (max-width:1240px, margin:auto) — le texte repose sur le voile crème. */
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  max-width: none;
+  margin: 0;
 }
 .hero-copy {
   position: relative;
@@ -320,6 +329,7 @@ body.vitrine-menu-open .menu-backdrop {
   width: 100%;
 }
 .badge {
+  position: static; /* annule base.css .badge (position:absolute qui couvrait le H1) */
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -361,7 +371,7 @@ body.vitrine-menu-open .menu-backdrop {
   overflow: hidden;
   padding: 0.06em 0.15em 0.1em;
 }
-.lede {
+.hero .lede {
   max-width: var(--lede-max);
   margin-top: var(--lede-mt);
   color: var(--muted);
